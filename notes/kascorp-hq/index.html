@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KASCORP HQ · How the work gets done</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-soft: #5a6580;
+      --color-accent: #bf4520;
+      --color-rule: rgba(45,49,66,0.12);
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+      --motion-fast: 160ms;
+      --motion-step: 600ms;
+      --motion-hold: 900ms;
+      --motion-total: 3600ms;
+      --motion-ease: cubic-bezier(.2,.8,.2,1);
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 48px 32px;
+      color: var(--color-ink);
+      background: var(--color-paper);
+      font-family: var(--font-sans);
+    }
+    [data-motion-root] { width: min(100%, 1000px); }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--color-muted);
+      font: 500 12px/1.4 var(--font-mono);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0 0 24px; font: 400 32px/1.15 var(--font-serif); }
+    svg { display: block; width: 100%; min-width: 1000px; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. body is a centred
+       grid, so the root needs max-width/min-width to stop the grid item from
+       sizing itself to the SVG's max-content width. */
+    [data-motion-root] { max-width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    /* Static source is complete. Only an initialized enhancement hides items. */
+    .motion-ready [data-motion-item] {
+      opacity: .12;
+      transform: translateY(8px);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity var(--motion-step) var(--motion-ease),
+                  transform var(--motion-step) var(--motion-ease);
+    }
+    .motion-ready [data-motion-item].is-visible,
+    .motion-ready[data-frame="end"] [data-motion-item],
+    .motion-ready[data-frame="static"] [data-motion-item] {
+      opacity: 1;
+      transform: none;
+    }
+    .draw-path {
+      fill: none;
+      stroke: var(--color-accent);
+      stroke-width: 3;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      pointer-events: none;
+    }
+    .motion-ready .draw-path.is-visible {
+      animation: draw-path var(--motion-step) linear forwards;
+    }
+    .flow-token { opacity: 0; pointer-events: none; }
+    .motion-ready.is-playing .flow-token.is-visible {
+      opacity: 1;
+      animation: token-flow 3.2s linear 1 forwards;
+    }
+    .motion-ready[data-motion-mode="loop"].is-playing .flow-token.is-visible {
+      animation-iteration-count: infinite;
+    }
+    @keyframes draw-path { to { stroke-dashoffset: 0; } }
+    @keyframes token-flow {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(240px); }
+    }
+
+    [data-motion-controls] {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--color-rule);
+    }
+    .motion-ready [data-motion-controls] { display: flex; }
+    [data-motion-controls][hidden] { display: none !important; }
+    [data-motion-controls] button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--color-muted);
+      border-radius: 4px;
+      color: var(--color-ink);
+      background: var(--color-paper);
+      font: 600 12px/1 var(--font-sans);
+      cursor: pointer;
+    }
+    [data-motion-controls] button:hover { border-color: var(--color-accent); }
+    [data-motion-controls] button:focus-visible {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    [data-motion-controls] button:disabled { cursor: not-allowed; opacity: .45; }
+    [data-motion-status-visible] {
+      margin-left: auto;
+      color: var(--color-muted);
+      font: 500 12px/1.4 var(--font-mono);
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+    noscript p {
+      margin: 12px 0 0;
+      color: var(--color-muted);
+      font: 500 12px/1.4 var(--font-mono);
+    }
+
+    html[data-motion="static"] [data-motion-controls],
+    html[data-motion="static"] [data-motion-decorative] { display: none !important; }
+    html[data-motion="static"] [data-motion-item] {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+      transition: none !important;
+    }
+    html[data-motion="step"] [data-motion-controls],
+    html[data-motion="step"] [data-motion-decorative] { display: none !important; }
+    html[data-motion="step"] [data-motion-item] {
+      animation: none !important;
+      transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .001ms !important;
+      }
+      [data-motion-item] { opacity: 1 !important; transform: none !important; }
+      [data-motion-decorative] { display: none !important; }
+      [data-motion-controls] { display: none !important; }
+    }
+    @media print {
+      /* Paper has no scrollbar, so the local scroller would clip instead of
+         scroll. Let the diagram scale down to the sheet: smaller but whole
+         beats sharp but cut off. */
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+      [data-motion-controls], [data-motion-decorative] { display: none !important; }
+      [data-motion-item] {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* Static source is the finished plan. Only an initialized enhancement hides
+       the buildings, which then drop in by phase, never further than 16px. */
+    .motion-ready [data-motion-item][data-appear] { opacity: 0; transform: translateY(-16px); transition: none; }
+    .motion-ready [data-motion-item][data-appear].is-visible { opacity: 1; transform: none; transition: opacity var(--motion-step) var(--motion-ease), transform var(--motion-step) var(--motion-ease); }
+    .motion-ready[data-frame="end"] [data-motion-item][data-appear],
+    .motion-ready[data-frame="static"] [data-motion-item][data-appear] { opacity: 1; transform: none; }
+
+    /* John: one request walking the route. Decorative only; hidden in static, print and reduced motion. */
+    /* Site embed: tighter page padding; scale down gently instead of scrolling on tablet and desktop widths. */
+    body { padding: 24px 16px; }
+    svg { min-width: 0 !important; }
+    @media (max-width: 640px) { body { min-height: 0; padding: 12px 8px; } h1 { font-size: 22px; margin-bottom: 8px; } }
+    .walker { display: none; }
+    .motion-ready .walker {
+      display: inline;
+      offset-path: path('M 176 239 L 240 207 L 318 246 L 364 269 L 424 299 L 476 273 L 408 239 L 474 206 L 408 239 L 476 273 L 404 309 L 490 352 L 532 331 L 452 371 L 434 380');
+      offset-rotate: 0deg;
+      offset-anchor: 0 0;
+      animation: john-walk 33.9s linear infinite;
+    }
+    .motion-ready .john-leg { animation: john-step .5s steps(2) infinite; transform-box: fill-box; }
+    .motion-ready .john-leg-b { animation-delay: .25s; }
+    @keyframes john-walk { 0.00% { offset-distance: 0.00%; } 6.21% { offset-distance: 7.39%; } 13.78% { offset-distance: 16.40%; } 18.25% { offset-distance: 21.71%; } 22.97% { offset-distance: 21.71%; } 28.80% { offset-distance: 28.64%; } 33.84% { offset-distance: 34.64%; } 40.44% { offset-distance: 42.49%; } 46.85% { offset-distance: 50.12%; } 52.75% { offset-distance: 50.12%; } 59.16% { offset-distance: 57.74%; } 65.76% { offset-distance: 65.59%; } 72.75% { offset-distance: 73.90%; } 81.10% { offset-distance: 83.83%; } 85.17% { offset-distance: 88.68%; } 88.72% { offset-distance: 88.68%; } 96.48% { offset-distance: 97.92%; } 98.23% { offset-distance: 100.00%; } 100.00% { offset-distance: 100.00%; } }
+    @keyframes john-step { 0% { transform: translateY(0); } 100% { transform: translateY(-1.5px); } }
+    [data-motion-root]:has(.john-toggle:checked) .walker,
+    [data-motion-root]:has(.john-toggle:checked) .john-leg { animation-play-state: paused; }
+    .john-note { display: none; }
+    .motion-ready .john-note {
+      display: flex; align-items: center; gap: 8px; margin-top: 12px;
+      color: var(--color-muted); font: 500 12px/1.4 var(--font-mono);
+    }
+    .john-note label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; color: var(--color-ink); }
+    .john-note input { width: 18px; height: 18px; accent-color: var(--color-accent); }
+    html[data-motion="static"] .john-note, html[data-motion="step"] .john-note { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .john-note { display: none !important; } }
+    @media print { .john-note { display: none !important; } }
+  </style>
+</head>
+<body>
+  <main data-motion-root data-motion-mode="reveal" data-step-count="4" data-step-current="4" data-frame="static" data-static-frame="complete">
+    <p class="eyebrow">KASCORP · Operating model</p>
+    <h1>KASCORP HQ · How the work gets done</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="kascorp-hq-title kascorp-hq-desc">
+        <title id="kascorp-hq-title">KASCORP HQ · How the work gets done</title>
+        <desc id="kascorp-hq-desc">Axonometric floor plan of KASCORP HQ: an entrance, a front desk where the Chief of Staff routes every request, rooms for Growth, Academy, business operations, HR and the brand library, and a privacy check at the exit, with the front desk as the focal room.</desc>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <g data-axo-plan data-origin="410 76">
+        <g data-plate data-rect="0 0 480 300 0" data-z="0" data-t="6"><path data-role="silhouette" d="M 110 220 L 110 220 L 410 70 L 410 70 L 890 310 L 890 310 L 890 316 L 890 316 L 590 466 L 590 466 L 110 226 L 110 226 Z" fill="#ffffff"/><path d="M 110 220 L 110 220 L 590 460 L 590 460 L 590 466 L 590 466 L 110 226 L 110 226 Z" fill="rgba(45,49,66,0.07)"/><path d="M 590 460 L 590 460 L 890 310 L 890 310 L 890 316 L 890 316 L 590 466 L 590 466 Z" fill="rgba(45,49,66,0.15)"/><path d="M 110 220 L 110 220 L 590 460 L 590 460 L 890 310 L 890 310 M 590 460 L 590 466" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 110 220 L 110 220 L 410 70 L 410 70 L 890 310 L 890 310 L 890 316 L 890 316 L 590 466 L 590 466 L 110 226 L 110 226 Z" fill="none" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/></g>
+        <g data-room data-name="Entrance" data-rect="6 156 90 294 0"></g>
+        <g data-room data-name="Front desk" data-rect="96 156 270 294 0" data-focal><path d="M 386 352 L 386 352 L 212 265 L 212 265 L 350 196 L 350 196 L 524 283 L 524 283 Z" fill="rgba(191,69,32,0.12)"/></g>
+        <g data-room data-name="Growth" data-rect="6 6 126 150 0"></g>
+        <g data-room data-name="Academy" data-rect="132 6 246 150 0"></g>
+        <g data-room data-name="Business ops" data-rect="252 6 366 150 0"></g>
+        <g data-room data-name="HR" data-rect="372 6 474 150 0"></g>
+        <g data-room data-name="Privacy check" data-rect="276 156 372 294 0"></g>
+        <g data-room data-name="Brand library" data-rect="378 156 474 294 0"></g>
+        <g data-box data-rect="0 0 480 6 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 404 51 L 404 51 L 410 48 L 410 48 L 890 288 L 890 288 L 890 310 L 890 310 L 884 313 L 884 313 L 404 73 L 404 73 Z" fill="#ffffff"/><path d="M 404 51 L 404 51 L 884 291 L 884 291 L 884 313 L 884 313 L 404 73 L 404 73 Z" fill="rgba(45,49,66,0.07)"/><path d="M 884 291 L 884 291 L 890 288 L 890 288 L 890 310 L 890 310 L 884 313 L 884 313 Z" fill="rgba(45,49,66,0.15)"/><path d="M 404 51 L 404 51 L 884 291 L 884 291 L 890 288 L 890 288 M 884 291 L 884 313" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 404 51 L 404 51 L 410 48 L 410 48 L 890 288 L 890 288 L 890 310 L 890 310 L 884 313 L 884 313 L 404 73 L 404 73 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="0 6 6 300 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 110 198 L 110 198 L 404 51 L 404 51 L 410 54 L 410 54 L 410 76 L 410 76 L 116 223 L 116 223 L 110 220 L 110 220 Z" fill="#ffffff"/><path d="M 110 198 L 110 198 L 116 201 L 116 201 L 116 223 L 116 223 L 110 220 L 110 220 Z" fill="rgba(45,49,66,0.07)"/><path d="M 116 201 L 116 201 L 410 54 L 410 54 L 410 76 L 410 76 L 116 223 L 116 223 Z" fill="rgba(45,49,66,0.15)"/><path d="M 110 198 L 110 198 L 116 201 L 116 201 L 410 54 L 410 54 M 116 201 L 116 223" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 110 198 L 110 198 L 404 51 L 404 51 L 410 54 L 410 54 L 410 76 L 410 76 L 116 223 L 116 223 L 110 220 L 110 220 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="24 24 64 48 0" data-z="6" data-h="10" data-kind="furniture"><path data-role="silhouette" d="M 386 96 L 386 96 L 410 84 L 410 84 L 450 104 L 450 104 L 450 114 L 450 114 L 426 126 L 426 126 L 386 106 L 386 106 Z" fill="#ffffff"/><path d="M 386 96 L 386 96 L 426 116 L 426 116 L 426 126 L 426 126 L 386 106 L 386 106 Z" fill="rgba(45,49,66,0.07)"/><path d="M 426 116 L 426 116 L 450 104 L 450 104 L 450 114 L 450 114 L 426 126 L 426 126 Z" fill="rgba(45,49,66,0.15)"/><path d="M 426 113 L 426 113 L 392 96 L 392 96 L 410 87 L 410 87 L 444 104 L 444 104 Z" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.6"/><path d="M 386 96 L 386 96 L 426 116 L 426 116 L 450 104 L 450 104 M 426 116 L 426 126" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 386 96 L 386 96 L 410 84 L 410 84 L 450 104 L 450 104 L 450 114 L 450 114 L 426 126 L 426 126 L 386 106 L 386 106 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="24 72 64 96 0" data-z="6" data-h="10" data-kind="furniture"><path data-role="silhouette" d="M 338 120 L 338 120 L 362 108 L 362 108 L 402 128 L 402 128 L 402 138 L 402 138 L 378 150 L 378 150 L 338 130 L 338 130 Z" fill="#ffffff"/><path d="M 338 120 L 338 120 L 378 140 L 378 140 L 378 150 L 378 150 L 338 130 L 338 130 Z" fill="rgba(45,49,66,0.07)"/><path d="M 378 140 L 378 140 L 402 128 L 402 128 L 402 138 L 402 138 L 378 150 L 378 150 Z" fill="rgba(45,49,66,0.15)"/><path d="M 378 137 L 378 137 L 344 120 L 344 120 L 362 111 L 362 111 L 396 128 L 396 128 Z" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.6"/><path d="M 338 120 L 338 120 L 378 140 L 378 140 L 402 128 L 402 128 M 378 140 L 378 150" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 338 120 L 338 120 L 362 108 L 362 108 L 402 128 L 402 128 L 402 138 L 402 138 L 378 150 L 378 150 L 338 130 L 338 130 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="126 6 132 150 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 386 186 L 386 186 L 530 114 L 530 114 L 536 117 L 536 117 L 536 139 L 536 139 L 392 211 L 392 211 L 386 208 L 386 208 Z" fill="#ffffff"/><path d="M 386 186 L 386 186 L 392 189 L 392 189 L 392 211 L 392 211 L 386 208 L 386 208 Z" fill="rgba(45,49,66,0.07)"/><path d="M 392 189 L 392 189 L 536 117 L 536 117 L 536 139 L 536 139 L 392 211 L 392 211 Z" fill="rgba(45,49,66,0.15)"/><path d="M 386 186 L 386 186 L 392 189 L 392 189 L 536 117 L 536 117 M 392 189 L 392 211" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 386 186 L 386 186 L 530 114 L 530 114 L 536 117 L 536 117 L 536 139 L 536 139 L 392 211 L 392 211 L 386 208 L 386 208 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="6 150 50 156 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 260 129 L 260 129 L 266 126 L 266 126 L 310 148 L 310 148 L 310 170 L 310 170 L 304 173 L 304 173 L 260 151 L 260 151 Z" fill="#ffffff"/><path d="M 260 129 L 260 129 L 304 151 L 304 151 L 304 173 L 304 173 L 260 151 L 260 151 Z" fill="rgba(45,49,66,0.07)"/><path d="M 304 151 L 304 151 L 310 148 L 310 148 L 310 170 L 310 170 L 304 173 L 304 173 Z" fill="rgba(45,49,66,0.15)"/><path d="M 260 129 L 260 129 L 304 151 L 304 151 L 310 148 L 310 148 M 304 151 L 304 173" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 260 129 L 260 129 L 266 126 L 266 126 L 310 148 L 310 148 L 310 170 L 310 170 L 304 173 L 304 173 L 260 151 L 260 151 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="150 30 228 62 0" data-z="6" data-h="10" data-kind="furniture"><path data-role="silhouette" d="M 498 166 L 498 166 L 530 150 L 530 150 L 608 189 L 608 189 L 608 199 L 608 199 L 576 215 L 576 215 L 498 176 L 498 176 Z" fill="#ffffff"/><path d="M 498 166 L 498 166 L 576 205 L 576 205 L 576 215 L 576 215 L 498 176 L 498 176 Z" fill="rgba(45,49,66,0.07)"/><path d="M 576 205 L 576 205 L 608 189 L 608 189 L 608 199 L 608 199 L 576 215 L 576 215 Z" fill="rgba(45,49,66,0.15)"/><path d="M 576 202 L 576 202 L 504 166 L 504 166 L 530 153 L 530 153 L 602 189 L 602 189 Z" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.6"/><path d="M 498 166 L 498 166 L 576 205 L 576 205 L 608 189 L 608 189 M 576 205 L 576 215" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 498 166 L 498 166 L 530 150 L 530 150 L 608 189 L 608 189 L 608 199 L 608 199 L 576 215 L 576 215 L 498 176 L 498 176 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="20 180 32 230 0" data-z="6" data-h="8" data-kind="furniture"><path data-role="silhouette" d="M 200 187 L 200 187 L 250 162 L 250 162 L 262 168 L 262 168 L 262 176 L 262 176 L 212 201 L 212 201 L 200 195 L 200 195 Z" fill="#ffffff"/><path d="M 200 187 L 200 187 L 212 193 L 212 193 L 212 201 L 212 201 L 200 195 L 200 195 Z" fill="rgba(45,49,66,0.07)"/><path d="M 212 193 L 212 193 L 262 168 L 262 168 L 262 176 L 262 176 L 212 201 L 212 201 Z" fill="rgba(45,49,66,0.15)"/><path d="M 200 187 L 200 187 L 212 193 L 212 193 L 262 168 L 262 168 M 212 193 L 212 201" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 200 187 L 200 187 L 250 162 L 250 162 L 262 168 L 262 168 L 262 176 L 262 176 L 212 201 L 212 201 L 200 195 L 200 195 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="80 150 150 156 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 334 166 L 334 166 L 340 163 L 340 163 L 410 198 L 410 198 L 410 220 L 410 220 L 404 223 L 404 223 L 334 188 L 334 188 Z" fill="#ffffff"/><path d="M 334 166 L 334 166 L 404 201 L 404 201 L 404 223 L 404 223 L 334 188 L 334 188 Z" fill="rgba(45,49,66,0.07)"/><path d="M 404 201 L 404 201 L 410 198 L 410 198 L 410 220 L 410 220 L 404 223 L 404 223 Z" fill="rgba(45,49,66,0.15)"/><path d="M 334 166 L 334 166 L 404 201 L 404 201 L 410 198 L 410 198 M 404 201 L 404 223" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 334 166 L 334 166 L 340 163 L 340 163 L 410 198 L 410 198 L 410 220 L 410 220 L 404 223 L 404 223 L 334 188 L 334 188 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="90 156 96 200 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 300 193 L 300 193 L 344 171 L 344 171 L 350 174 L 350 174 L 350 196 L 350 196 L 306 218 L 306 218 L 300 215 L 300 215 Z" fill="#ffffff"/><path d="M 300 193 L 300 193 L 306 196 L 306 196 L 306 218 L 306 218 L 300 215 L 300 215 Z" fill="rgba(45,49,66,0.07)"/><path d="M 306 196 L 306 196 L 350 174 L 350 174 L 350 196 L 350 196 L 306 218 L 306 218 Z" fill="rgba(45,49,66,0.15)"/><path d="M 300 193 L 300 193 L 306 196 L 306 196 L 350 174 L 350 174 M 306 196 L 306 218" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 300 193 L 300 193 L 344 171 L 344 171 L 350 174 L 350 174 L 350 196 L 350 196 L 306 218 L 306 218 L 300 215 L 300 215 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="246 6 252 150 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 506 246 L 506 246 L 650 174 L 650 174 L 656 177 L 656 177 L 656 199 L 656 199 L 512 271 L 512 271 L 506 268 L 506 268 Z" fill="#ffffff"/><path d="M 506 246 L 506 246 L 512 249 L 512 249 L 512 271 L 512 271 L 506 268 L 506 268 Z" fill="rgba(45,49,66,0.07)"/><path d="M 512 249 L 512 249 L 656 177 L 656 177 L 656 199 L 656 199 L 512 271 L 512 271 Z" fill="rgba(45,49,66,0.15)"/><path d="M 506 246 L 506 246 L 512 249 L 512 249 L 656 177 L 656 177 M 512 249 L 512 271" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 506 246 L 506 246 L 650 174 L 650 174 L 656 177 L 656 177 L 656 199 L 656 199 L 512 271 L 512 271 L 506 268 L 506 268 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="270 24 310 48 0" data-z="6" data-h="10" data-kind="furniture"><path data-role="silhouette" d="M 632 219 L 632 219 L 656 207 L 656 207 L 696 227 L 696 227 L 696 237 L 696 237 L 672 249 L 672 249 L 632 229 L 632 229 Z" fill="#ffffff"/><path d="M 632 219 L 632 219 L 672 239 L 672 239 L 672 249 L 672 249 L 632 229 L 632 229 Z" fill="rgba(45,49,66,0.07)"/><path d="M 672 239 L 672 239 L 696 227 L 696 227 L 696 237 L 696 237 L 672 249 L 672 249 Z" fill="rgba(45,49,66,0.15)"/><path d="M 672 236 L 672 236 L 638 219 L 638 219 L 656 210 L 656 210 L 690 227 L 690 227 Z" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.6"/><path d="M 632 219 L 632 219 L 672 239 L 672 239 L 696 227 L 696 227 M 672 239 L 672 249" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 632 219 L 632 219 L 656 207 L 656 207 L 696 227 L 696 227 L 696 237 L 696 237 L 672 249 L 672 249 L 632 229 L 632 229 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="6 294 30 300 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 116 201 L 116 201 L 122 198 L 122 198 L 146 210 L 146 210 L 146 232 L 146 232 L 140 235 L 140 235 L 116 223 L 116 223 Z" fill="#ffffff"/><path d="M 116 201 L 116 201 L 140 213 L 140 213 L 140 235 L 140 235 L 116 223 L 116 223 Z" fill="rgba(45,49,66,0.07)"/><path d="M 140 213 L 140 213 L 146 210 L 146 210 L 146 232 L 146 232 L 140 235 L 140 235 Z" fill="rgba(45,49,66,0.15)"/><path d="M 116 201 L 116 201 L 140 213 L 140 213 L 146 210 L 146 210 M 140 213 L 140 235" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 116 201 L 116 201 L 122 198 L 122 198 L 146 210 L 146 210 L 146 232 L 146 232 L 140 235 L 140 235 L 116 223 L 116 223 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="90 240 96 294 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 206 240 L 206 240 L 260 213 L 260 213 L 266 216 L 266 216 L 266 238 L 266 238 L 212 265 L 212 265 L 206 262 L 206 262 Z" fill="#ffffff"/><path d="M 206 240 L 206 240 L 212 243 L 212 243 L 212 265 L 212 265 L 206 262 L 206 262 Z" fill="rgba(45,49,66,0.07)"/><path d="M 212 243 L 212 243 L 266 216 L 266 216 L 266 238 L 266 238 L 212 265 L 212 265 Z" fill="rgba(45,49,66,0.15)"/><path d="M 206 240 L 206 240 L 212 243 L 212 243 L 266 216 L 266 216 M 212 243 L 212 265" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 206 240 L 206 240 L 260 213 L 260 213 L 266 216 L 266 216 L 266 238 L 266 238 L 212 265 L 212 265 L 206 262 L 206 262 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="186 150 270 156 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 440 219 L 440 219 L 446 216 L 446 216 L 530 258 L 530 258 L 530 280 L 530 280 L 524 283 L 524 283 L 440 241 L 440 241 Z" fill="#ffffff"/><path d="M 440 219 L 440 219 L 524 261 L 524 261 L 524 283 L 524 283 L 440 241 L 440 241 Z" fill="rgba(45,49,66,0.07)"/><path d="M 524 261 L 524 261 L 530 258 L 530 258 L 530 280 L 530 280 L 524 283 L 524 283 Z" fill="rgba(45,49,66,0.15)"/><path d="M 440 219 L 440 219 L 524 261 L 524 261 L 530 258 L 530 258 M 524 261 L 524 283" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 440 219 L 440 219 L 446 216 L 446 216 L 530 258 L 530 258 L 530 280 L 530 280 L 524 283 L 524 283 L 440 241 L 440 241 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="126 186 226 206 0" data-z="6" data-h="14" data-kind="furniture"><path data-role="silhouette" d="M 330 222 L 330 222 L 350 212 L 350 212 L 450 262 L 450 262 L 450 276 L 450 276 L 430 286 L 430 286 L 330 236 L 330 236 Z" fill="#ffffff"/><path d="M 330 222 L 330 222 L 430 272 L 430 272 L 430 286 L 430 286 L 330 236 L 330 236 Z" fill="rgba(45,49,66,0.07)"/><path d="M 430 272 L 430 272 L 450 262 L 450 262 L 450 276 L 450 276 L 430 286 L 430 286 Z" fill="rgba(45,49,66,0.15)"/><path d="M 430 269 L 430 269 L 336 222 L 336 222 L 350 215 L 350 215 L 444 262 L 444 262 Z" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.6"/><path d="M 330 222 L 330 222 L 430 272 L 430 272 L 450 262 L 450 262 M 430 272 L 430 286" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 330 222 L 330 222 L 350 212 L 350 212 L 450 262 L 450 262 L 450 276 L 450 276 L 430 286 L 430 286 L 330 236 L 330 236 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="330 20 350 64 0" data-z="6" data-h="18" data-kind="furniture"><path data-role="silhouette" d="M 676 249 L 676 249 L 720 227 L 720 227 L 740 237 L 740 237 L 740 255 L 740 255 L 696 277 L 696 277 L 676 267 L 676 267 Z" fill="#ffffff"/><path d="M 676 249 L 676 249 L 696 259 L 696 259 L 696 277 L 696 277 L 676 267 L 676 267 Z" fill="rgba(45,49,66,0.07)"/><path d="M 696 259 L 696 259 L 740 237 L 740 237 L 740 255 L 740 255 L 696 277 L 696 277 Z" fill="rgba(45,49,66,0.15)"/><path d="M 696 256 L 696 256 L 682 249 L 682 249 L 720 230 L 720 230 L 734 237 L 734 237 Z" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.6"/><path d="M 676 249 L 676 249 L 696 259 L 696 259 L 740 237 L 740 237 M 696 259 L 696 277" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 676 249 L 676 249 L 720 227 L 720 227 L 740 237 L 740 237 L 740 255 L 740 255 L 696 277 L 696 277 L 676 267 L 676 267 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="366 6 372 150 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 626 306 L 626 306 L 770 234 L 770 234 L 776 237 L 776 237 L 776 259 L 776 259 L 632 331 L 632 331 L 626 328 L 626 328 Z" fill="#ffffff"/><path d="M 626 306 L 626 306 L 632 309 L 632 309 L 632 331 L 632 331 L 626 328 L 626 328 Z" fill="rgba(45,49,66,0.07)"/><path d="M 632 309 L 632 309 L 776 237 L 776 237 L 776 259 L 776 259 L 632 331 L 632 331 Z" fill="rgba(45,49,66,0.15)"/><path d="M 626 306 L 626 306 L 632 309 L 632 309 L 776 237 L 776 237 M 632 309 L 632 331" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 626 306 L 626 306 L 770 234 L 770 234 L 776 237 L 776 237 L 776 259 L 776 259 L 632 331 L 632 331 L 626 328 L 626 328 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="390 24 430 48 0" data-z="6" data-h="10" data-kind="furniture"><path data-role="silhouette" d="M 752 279 L 752 279 L 776 267 L 776 267 L 816 287 L 816 287 L 816 297 L 816 297 L 792 309 L 792 309 L 752 289 L 752 289 Z" fill="#ffffff"/><path d="M 752 279 L 752 279 L 792 299 L 792 299 L 792 309 L 792 309 L 752 289 L 752 289 Z" fill="rgba(45,49,66,0.07)"/><path d="M 792 299 L 792 299 L 816 287 L 816 287 L 816 297 L 816 297 L 792 309 L 792 309 Z" fill="rgba(45,49,66,0.15)"/><path d="M 792 296 L 792 296 L 758 279 L 758 279 L 776 270 L 776 270 L 810 287 L 810 287 Z" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.6"/><path d="M 752 279 L 752 279 L 792 299 L 792 299 L 816 287 L 816 287 M 792 299 L 792 309" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 752 279 L 752 279 L 776 267 L 776 267 L 816 287 L 816 287 L 816 297 L 816 297 L 792 309 L 792 309 L 752 289 L 752 289 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="270 156 276 226 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 454 296 L 454 296 L 524 261 L 524 261 L 530 264 L 530 264 L 530 286 L 530 286 L 460 321 L 460 321 L 454 318 L 454 318 Z" fill="#ffffff"/><path d="M 454 296 L 454 296 L 460 299 L 460 299 L 460 321 L 460 321 L 454 318 L 454 318 Z" fill="rgba(45,49,66,0.07)"/><path d="M 460 299 L 460 299 L 530 264 L 530 264 L 530 286 L 530 286 L 460 321 L 460 321 Z" fill="rgba(45,49,66,0.15)"/><path d="M 454 296 L 454 296 L 460 299 L 460 299 L 530 264 L 530 264 M 460 299 L 460 321" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 454 296 L 454 296 L 524 261 L 524 261 L 530 264 L 530 264 L 530 286 L 530 286 L 460 321 L 460 321 L 454 318 L 454 318 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="300 150 410 156 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 554 276 L 554 276 L 560 273 L 560 273 L 670 328 L 670 328 L 670 350 L 670 350 L 664 353 L 664 353 L 554 298 L 554 298 Z" fill="#ffffff"/><path d="M 554 276 L 554 276 L 664 331 L 664 331 L 664 353 L 664 353 L 554 298 L 554 298 Z" fill="rgba(45,49,66,0.07)"/><path d="M 664 331 L 664 331 L 670 328 L 670 328 L 670 350 L 670 350 L 664 353 L 664 353 Z" fill="rgba(45,49,66,0.15)"/><path d="M 554 276 L 554 276 L 664 331 L 664 331 L 670 328 L 670 328 M 664 331 L 664 353" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 554 276 L 554 276 L 560 273 L 560 273 L 670 328 L 670 328 L 670 350 L 670 350 L 664 353 L 664 353 L 554 298 L 554 298 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="390 72 430 96 0" data-z="6" data-h="10" data-kind="furniture"><path data-role="silhouette" d="M 704 303 L 704 303 L 728 291 L 728 291 L 768 311 L 768 311 L 768 321 L 768 321 L 744 333 L 744 333 L 704 313 L 704 313 Z" fill="#ffffff"/><path d="M 704 303 L 704 303 L 744 323 L 744 323 L 744 333 L 744 333 L 704 313 L 704 313 Z" fill="rgba(45,49,66,0.07)"/><path d="M 744 323 L 744 323 L 768 311 L 768 311 L 768 321 L 768 321 L 744 333 L 744 333 Z" fill="rgba(45,49,66,0.15)"/><path d="M 744 320 L 744 320 L 710 303 L 710 303 L 728 294 L 728 294 L 762 311 L 762 311 Z" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.6"/><path d="M 704 303 L 704 303 L 744 323 L 744 323 L 768 311 L 768 311 M 744 323 L 744 333" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 704 303 L 704 303 L 728 291 L 728 291 L 768 311 L 768 311 L 768 321 L 768 321 L 744 333 L 744 333 L 704 313 L 704 313 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="300 196 308 236 0" data-z="6" data-h="18" data-kind="furniture"><path data-role="silhouette" d="M 474 320 L 474 320 L 514 300 L 514 300 L 522 304 L 522 304 L 522 322 L 522 322 L 482 342 L 482 342 L 474 338 L 474 338 Z" fill="#ffffff"/><path d="M 474 320 L 474 320 L 482 324 L 482 324 L 482 342 L 482 342 L 474 338 L 474 338 Z" fill="rgba(45,49,66,0.07)"/><path d="M 482 324 L 482 324 L 522 304 L 522 304 L 522 322 L 522 322 L 482 342 L 482 342 Z" fill="rgba(45,49,66,0.15)"/><path d="M 474 320 L 474 320 L 482 324 L 482 324 L 522 304 L 522 304 M 482 324 L 482 342" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 474 320 L 474 320 L 514 300 L 514 300 L 522 304 L 522 304 L 522 322 L 522 322 L 482 342 L 482 342 L 474 338 L 474 338 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="270 258 276 294 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 386 330 L 386 330 L 422 312 L 422 312 L 428 315 L 428 315 L 428 337 L 428 337 L 392 355 L 392 355 L 386 352 L 386 352 Z" fill="#ffffff"/><path d="M 386 330 L 386 330 L 392 333 L 392 333 L 392 355 L 392 355 L 386 352 L 386 352 Z" fill="rgba(45,49,66,0.07)"/><path d="M 392 333 L 392 333 L 428 315 L 428 315 L 428 337 L 428 337 L 392 355 L 392 355 Z" fill="rgba(45,49,66,0.15)"/><path d="M 386 330 L 386 330 L 392 333 L 392 333 L 428 315 L 428 315 M 392 333 L 392 355" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 386 330 L 386 330 L 422 312 L 422 312 L 428 315 L 428 315 L 428 337 L 428 337 L 392 355 L 392 355 L 386 352 L 386 352 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="70 294 300 300 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 180 233 L 180 233 L 186 230 L 186 230 L 416 345 L 416 345 L 416 367 L 416 367 L 410 370 L 410 370 L 180 255 L 180 255 Z" fill="#ffffff"/><path d="M 180 233 L 180 233 L 410 348 L 410 348 L 410 370 L 410 370 L 180 255 L 180 255 Z" fill="rgba(45,49,66,0.07)"/><path d="M 410 348 L 410 348 L 416 345 L 416 345 L 416 367 L 416 367 L 410 370 L 410 370 Z" fill="rgba(45,49,66,0.15)"/><path d="M 180 233 L 180 233 L 410 348 L 410 348 L 416 345 L 416 345 M 410 348 L 410 370" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 180 233 L 180 233 L 186 230 L 186 230 L 416 345 L 416 345 L 416 367 L 416 367 L 410 370 L 410 370 L 180 255 L 180 255 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="336 196 344 236 0" data-z="6" data-h="18" data-kind="furniture"><path data-role="silhouette" d="M 510 338 L 510 338 L 550 318 L 550 318 L 558 322 L 558 322 L 558 340 L 558 340 L 518 360 L 518 360 L 510 356 L 510 356 Z" fill="#ffffff"/><path d="M 510 338 L 510 338 L 518 342 L 518 342 L 518 360 L 518 360 L 510 356 L 510 356 Z" fill="rgba(45,49,66,0.07)"/><path d="M 518 342 L 518 342 L 558 322 L 558 322 L 558 340 L 558 340 L 518 360 L 518 360 Z" fill="rgba(45,49,66,0.15)"/><path d="M 510 338 L 510 338 L 518 342 L 518 342 L 558 322 L 558 322 M 518 342 L 518 360" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 510 338 L 510 338 L 550 318 L 550 318 L 558 322 L 558 322 L 558 340 L 558 340 L 518 360 L 518 360 L 510 356 L 510 356 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="372 156 378 294 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 488 381 L 488 381 L 626 312 L 626 312 L 632 315 L 632 315 L 632 337 L 632 337 L 494 406 L 494 406 L 488 403 L 488 403 Z" fill="#ffffff"/><path d="M 488 381 L 488 381 L 494 384 L 494 384 L 494 406 L 494 406 L 488 403 L 488 403 Z" fill="rgba(45,49,66,0.07)"/><path d="M 494 384 L 494 384 L 632 315 L 632 315 L 632 337 L 632 337 L 494 406 L 494 406 Z" fill="rgba(45,49,66,0.15)"/><path d="M 488 381 L 488 381 L 494 384 L 494 384 L 632 315 L 632 315 M 494 384 L 494 406" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 488 381 L 488 381 L 626 312 L 626 312 L 632 315 L 632 315 L 632 337 L 632 337 L 494 406 L 494 406 L 488 403 L 488 403 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="440 150 474 156 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 694 346 L 694 346 L 700 343 L 700 343 L 734 360 L 734 360 L 734 382 L 734 382 L 728 385 L 728 385 L 694 368 L 694 368 Z" fill="#ffffff"/><path d="M 694 346 L 694 346 L 728 363 L 728 363 L 728 385 L 728 385 L 694 368 L 694 368 Z" fill="rgba(45,49,66,0.07)"/><path d="M 728 363 L 728 363 L 734 360 L 734 360 L 734 382 L 734 382 L 728 385 L 728 385 Z" fill="rgba(45,49,66,0.15)"/><path d="M 694 346 L 694 346 L 728 363 L 728 363 L 734 360 L 734 360 M 728 363 L 728 385" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 694 346 L 694 346 L 700 343 L 700 343 L 734 360 L 734 360 L 734 382 L 734 382 L 728 385 L 728 385 L 694 368 L 694 368 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="392 172 462 184 0" data-z="6" data-h="24" data-kind="furniture"><path data-role="silhouette" d="M 618 334 L 618 334 L 630 328 L 630 328 L 700 363 L 700 363 L 700 387 L 700 387 L 688 393 L 688 393 L 618 358 L 618 358 Z" fill="#ffffff"/><path d="M 618 334 L 618 334 L 688 369 L 688 369 L 688 393 L 688 393 L 618 358 L 618 358 Z" fill="rgba(45,49,66,0.07)"/><path d="M 688 369 L 688 369 L 700 363 L 700 363 L 700 387 L 700 387 L 688 393 L 688 393 Z" fill="rgba(45,49,66,0.15)"/><path d="M 618 334 L 618 334 L 688 369 L 688 369 L 700 363 L 700 363 M 688 369 L 688 393" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 618 334 L 618 334 L 630 328 L 630 328 L 700 363 L 700 363 L 700 387 L 700 387 L 688 393 L 688 393 L 618 358 L 618 358 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="392 204 462 216 0" data-z="6" data-h="24" data-kind="furniture"><path data-role="silhouette" d="M 586 350 L 586 350 L 598 344 L 598 344 L 668 379 L 668 379 L 668 403 L 668 403 L 656 409 L 656 409 L 586 374 L 586 374 Z" fill="#ffffff"/><path d="M 586 350 L 586 350 L 656 385 L 656 385 L 656 409 L 656 409 L 586 374 L 586 374 Z" fill="rgba(45,49,66,0.07)"/><path d="M 656 385 L 656 385 L 668 379 L 668 379 L 668 403 L 668 403 L 656 409 L 656 409 Z" fill="rgba(45,49,66,0.15)"/><path d="M 586 350 L 586 350 L 656 385 L 656 385 L 668 379 L 668 379 M 656 385 L 656 409" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 586 350 L 586 350 L 598 344 L 598 344 L 668 379 L 668 379 L 668 403 L 668 403 L 656 409 L 656 409 L 586 374 L 586 374 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="344 294 474 300 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 454 370 L 454 370 L 460 367 L 460 367 L 590 432 L 590 432 L 590 454 L 590 454 L 584 457 L 584 457 L 454 392 L 454 392 Z" fill="#ffffff"/><path d="M 454 370 L 454 370 L 584 435 L 584 435 L 584 457 L 584 457 L 454 392 L 454 392 Z" fill="rgba(45,49,66,0.07)"/><path d="M 584 435 L 584 435 L 590 432 L 590 432 L 590 454 L 590 454 L 584 457 L 584 457 Z" fill="rgba(45,49,66,0.15)"/><path d="M 454 370 L 454 370 L 584 435 L 584 435 L 590 432 L 590 432 M 584 435 L 584 457" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 454 370 L 454 370 L 460 367 L 460 367 L 590 432 L 590 432 L 590 454 L 590 454 L 584 457 L 584 457 L 454 392 L 454 392 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-box data-rect="474 6 480 300 0" data-z="6" data-h="22" data-kind="wall"><path data-role="silhouette" d="M 584 435 L 584 435 L 878 288 L 878 288 L 884 291 L 884 291 L 884 313 L 884 313 L 590 460 L 590 460 L 584 457 L 584 457 Z" fill="#ffffff"/><path d="M 584 435 L 584 435 L 590 438 L 590 438 L 590 460 L 590 460 L 584 457 L 584 457 Z" fill="rgba(45,49,66,0.07)"/><path d="M 590 438 L 590 438 L 884 291 L 884 291 L 884 313 L 884 313 L 590 460 L 590 460 Z" fill="rgba(45,49,66,0.15)"/><path d="M 584 435 L 584 435 L 590 438 L 590 438 L 884 291 L 884 291 M 590 438 L 590 460" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 584 435 L 584 435 L 878 288 L 878 288 L 884 291 L 884 291 L 884 313 L 884 313 L 590 460 L 590 460 L 584 457 L 584 457 Z" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/></g>
+        <g data-motion-item data-step="1" data-appear aria-label="Entrance tagged"><g data-role="tag" data-name="Entrance" data-at="52 256 6"><rect x="158" y="208" width="96" height="32" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="206" y="224" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Entrance</text><text x="206" y="235" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">one front door</text></g></g>
+        <g data-motion-item data-step="1" data-appear aria-label="Front desk tagged"><g data-role="tag" data-name="Front desk" data-at="196 258 6"><rect x="264" y="281" width="168" height="32" rx="2" fill="#ffffff" stroke="#bf4520" stroke-width="0.8"/><text data-role="name" x="348" y="297" text-anchor="middle" fill="#bf4520" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Front desk</text><text x="348" y="308" text-anchor="middle" fill="#bf4520" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">chief of staff · routes all</text></g></g>
+        <g data-motion-item data-step="2" data-appear aria-label="Growth tagged"><g data-role="tag" data-name="Growth" data-at="90 112 6"><rect x="312" y="155" width="152" height="32" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="388" y="171" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Growth</text><text x="388" y="182" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">jobs · network · content</text></g></g>
+        <g data-motion-item data-step="2" data-appear aria-label="Academy tagged"><g data-role="tag" data-name="Academy" data-at="200 112 6"><rect x="428" y="210" width="140" height="32" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="498" y="226" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Academy</text><text x="498" y="237" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">MSBA · portfolio demos</text></g></g>
+        <g data-motion-item data-step="3" data-appear aria-label="Business ops tagged"><g data-role="tag" data-name="Business ops" data-at="316 112 6"><rect x="560" y="268" width="108" height="32" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="614" y="284" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Business ops</text><text x="614" y="295" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">other operations</text></g></g>
+        <g data-motion-item data-step="3" data-appear aria-label="HR tagged"><g data-role="tag" data-name="HR" data-at="430 112 6"><rect x="654" y="325" width="148" height="32" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="728" y="341" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">HR</text><text x="728" y="352" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">agents · tools · audits</text></g></g>
+        <g data-motion-item data-step="4" data-appear aria-label="Privacy check tagged"><g data-role="tag" data-name="Privacy check" data-at="322 270 6"><rect x="386" y="350" width="152" height="32" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="462" y="366" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Privacy check</text><text x="462" y="377" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">nothing leaves unchecked</text></g></g>
+        <g data-motion-item data-step="4" data-appear aria-label="Brand library tagged"><g data-role="tag" data-name="Brand library" data-at="432 268 6"><rect x="504" y="404" width="140" height="32" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="574" y="420" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Brand library</text><text x="574" y="431" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">voice · proof · offers</text></g></g>
+        </g>
+        <g data-role="staff" aria-hidden="true"><rect x="393.6" y="112.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="396" cy="109.4" r="2.4" fill="#4f5d75"/><rect x="525.6" y="192.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="528" cy="189.4" r="2.4" fill="#4f5d75"/><rect x="639.6" y="235.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="642" cy="232.4" r="2.4" fill="#4f5d75"/><rect x="759.6" y="295.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="762" cy="292.4" r="2.4" fill="#4f5d75"/><rect x="371.6" y="219.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="374" cy="216.4" r="2.4" fill="#4f5d75"/><rect x="549.6" y="312.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="552" cy="309.4" r="2.4" fill="#4f5d75"/><rect x="639.6" y="371.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="642" cy="368.4" r="2.4" fill="#4f5d75"/></g>
+        <g class="walker" data-motion-decorative aria-hidden="true" focusable="false"><rect x="-14" y="-33" width="28" height="11" rx="2" fill="#ffffff" stroke="#bf4520" stroke-width="0.6"/><text x="0" y="-25" text-anchor="middle" fill="#bf4520" font-size="7.5" font-weight="600" font-family="'Geist', system-ui, sans-serif">John</text><rect x="-3.5" y="-13" width="7" height="11" rx="3.5" fill="#bf4520"/><circle cx="0" cy="-16.5" r="3.5" fill="#bf4520"/><rect class="john-leg" x="-3" y="-3" width="2.4" height="4" rx="1" fill="#bf4520"/><rect class="john-leg john-leg-b" x="0.6" y="-3" width="2.4" height="4" rx="1" fill="#bf4520"/></g>
+        <text x="110" y="500" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">FOCAL ROOM</text>
+        <text x="214" y="500" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif" font-style="italic">Every request comes through one front door, is routed at the front desk by the Chief of Staff, and passes the privacy check before anything leaves.</text>
+      </svg>
+    </div>
+
+    <div data-motion-controls role="group" aria-label="Diagram playback controls">
+      <button type="button" data-motion-action="prev">Previous</button>
+      <button type="button" data-motion-action="play" aria-pressed="false">Play</button>
+      <button type="button" data-motion-action="pause" aria-pressed="true">Pause</button>
+      <button type="button" data-motion-action="next">Next</button>
+      <button type="button" data-motion-action="replay">Replay</button>
+      <span class="keyboard-help">←/→ step · Space play/pause · R replay · Home/End jump</span>
+      <span data-motion-status-visible aria-hidden="true">Step <span data-motion-step-label>4</span> of 4</span>
+    </div>
+    <p class="john-note">Meet John: one request making his way through HQ. <label><input type="checkbox" class="john-toggle"> Pause John</label></p>
+    <p class="sr-only" data-motion-status role="status" aria-live="polite" aria-atomic="true"></p>
+    <noscript><p>Animation controls require JavaScript. The complete floor plan is shown above.</p></noscript>
+  </main>
+
+  <script data-diagram-controls>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const staticOverride = params.get('motion') === 'static' || document.documentElement.dataset.motion === 'static';
+      const requestedStep = params.get('step');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      document.fonts.ready.then(() => { document.documentElement.dataset.fontsReady = 'true'; });
+
+      document.querySelectorAll('[data-motion-root]').forEach((root) => {
+        const count = Number(root.dataset.stepCount);
+        const hold = parseFloat(getComputedStyle(root).getPropertyValue('--motion-hold')) || 720;
+        const parsedStep = requestedStep !== null && /^\d+$/.test(requestedStep) ? Number(requestedStep) : null;
+        const exactStep = params.get('motion') === 'step' && Number.isSafeInteger(parsedStep) && parsedStep >= 0 && parsedStep <= count ? parsedStep : null;
+        const items = [...root.querySelectorAll('[data-motion-item]')];
+        const labels = Array.from({ length: count + 1 }, (_, index) => index === 0
+          ? 'Ready'
+          : items.filter((item) => !item.hasAttribute('data-motion-decorative') && Number(item.dataset.step) === index)
+              .map((item) => item.getAttribute('aria-label')).join('; '));
+        const controls = root.querySelector('[data-motion-controls]');
+        const status = root.querySelector('[data-motion-status]');
+        const visibleStep = root.querySelector('[data-motion-step-label]');
+        let step = count;
+        let timer = 0;
+        let playing = false;
+        let stepBeforeReduce = 0;
+        let resumeAfterReduce = root.dataset.motionMode === 'reveal';
+
+        const buttons = (action) => controls.querySelector(`[data-motion-action="${action}"]`);
+        const clearClock = () => { window.clearTimeout(timer); timer = 0; };
+        const announce = () => { status.textContent = `Step ${step} of ${count}: ${labels[step] || 'Complete'}`; };
+        const setControlsAvailable = (available) => {
+          controls.hidden = !available;
+          controls.setAttribute('aria-hidden', String(!available));
+          controls.dataset.playbackDisabled = String(!available);
+          controls.querySelectorAll('button').forEach((control) => { control.disabled = !available; });
+        };
+
+        function render(next, userInitiated = false) {
+          step = Math.max(0, Math.min(count, next));
+          root.dataset.stepCurrent = String(step);
+          root.dataset.frame = step === count ? 'end' : step === 0 ? 'start' : 'step';
+          items.forEach((item) => {
+            const itemStep = Number(item.dataset.step);
+            item.classList.toggle('is-visible', itemStep <= step);
+            item.classList.toggle('is-current', itemStep === step);
+          });
+          if (visibleStep) visibleStep.textContent = String(step);
+          const unavailable = controls.dataset.playbackDisabled === 'true';
+          buttons('prev').disabled = unavailable || step === 0;
+          buttons('next').disabled = unavailable || step === count;
+          if (userInitiated) announce();
+        }
+
+        function pause(userInitiated = false) {
+          clearClock();
+          playing = false;
+          root.classList.remove('is-playing');
+          buttons('play').setAttribute('aria-pressed', 'false');
+          buttons('pause').setAttribute('aria-pressed', 'true');
+          if (userInitiated) status.textContent = `Paused at step ${step} of ${count}`;
+        }
+
+        function finish() {
+          pause(false);
+          root.dataset.frame = 'end';
+          status.textContent = `Complete · step ${count} of ${count}`;
+        }
+
+        function tick() {
+          if (!playing) return;
+          if (step >= count) { finish(); return; }
+          render(step + 1, false);
+          if (step >= count) { finish(); return; }
+          timer = window.setTimeout(tick, hold);
+        }
+
+        function play(fromStart = false, userInitiated = false) {
+          clearClock();
+          if (fromStart || step >= count) render(0, userInitiated);
+          playing = true;
+          root.classList.add('is-playing');
+          buttons('play').setAttribute('aria-pressed', 'true');
+          buttons('pause').setAttribute('aria-pressed', 'false');
+          timer = window.setTimeout(tick, hold);
+        }
+
+        controls.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-motion-action]');
+          if (!button) return;
+          const action = button.dataset.motionAction;
+          if (action === 'play') play(false, true);
+          if (action === 'pause') pause(true);
+          if (action === 'replay') play(true, true);
+          if (action === 'prev') { pause(false); render(step - 1, true); }
+          if (action === 'next') { pause(false); render(step + 1, true); }
+        });
+
+        root.addEventListener('keydown', (event) => {
+          if (event.target.matches('input, textarea, select, a[href]')) return;
+          const keys = { ArrowLeft: step - 1, ArrowRight: step + 1, Home: 0, End: count };
+          if (event.code === 'Space' && !event.target.closest('button')) {
+            event.preventDefault();
+            playing ? pause(true) : play(false, true);
+            return;
+          }
+          if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === 'r') {
+            event.preventDefault();
+            play(true, true);
+            return;
+          }
+          if (!(event.key in keys)) return;
+          event.preventDefault();
+          pause(false);
+          render(keys[event.key], true);
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden' && playing) pause(false);
+        });
+        reduce.addEventListener('change', (event) => {
+          if (event.matches && root.dataset.motionState !== 'reduced') {
+            stepBeforeReduce = step;
+            resumeAfterReduce = playing;
+          }
+          pause(false);
+          if (event.matches) {
+            setControlsAvailable(false);
+            render(count, false);
+            root.dataset.frame = 'static';
+            root.dataset.motionState = 'reduced';
+            status.textContent = 'Reduced motion · complete static frame · playback controls unavailable';
+          } else if (staticOverride || root.dataset.motionMode === 'none') {
+            setControlsAvailable(false);
+            render(count, false);
+            root.dataset.frame = 'static';
+            root.dataset.motionState = 'static';
+            status.textContent = 'Static frame · complete diagram · playback controls unavailable';
+          } else {
+            delete root.dataset.motionState;
+            if (exactStep !== null) {
+              setControlsAvailable(false);
+              render(exactStep, false);
+              root.dataset.frame = 'step';
+              root.dataset.motionState = 'test';
+              status.textContent = `Test frame · step ${step} of ${count} · playback controls unavailable`;
+            } else {
+              setControlsAvailable(true);
+              render(stepBeforeReduce, false);
+              status.textContent = `Ready · step ${step} of ${count}`;
+              if (resumeAfterReduce && root.dataset.motionMode === 'reveal') {
+                play(false, false);
+              }
+            }
+            resumeAfterReduce = false;
+          }
+        });
+
+        if (staticOverride) {
+          document.documentElement.dataset.motion = 'static';
+          pause(false);
+          setControlsAvailable(false);
+          render(count, false);
+          root.dataset.frame = 'static';
+          root.dataset.motionState = 'static';
+          status.textContent = 'Static frame · complete diagram · playback controls unavailable';
+        } else if (reduce.matches || root.dataset.motionMode === 'none') {
+          pause(false);
+          setControlsAvailable(false);
+          render(count, false);
+          root.dataset.frame = 'static';
+          root.dataset.motionState = reduce.matches ? 'reduced' : 'static';
+          status.textContent = reduce.matches
+            ? 'Reduced motion · complete static frame · playback controls unavailable'
+            : 'Static frame · complete diagram · playback controls unavailable';
+        } else if (exactStep !== null) {
+          document.documentElement.dataset.motion = 'step';
+          pause(false);
+          setControlsAvailable(false);
+          render(exactStep, false);
+          root.dataset.frame = 'step';
+          root.dataset.motionState = 'test';
+          status.textContent = `Test frame · step ${step} of ${count} · playback controls unavailable`;
+        } else if (root.dataset.motionMode === 'reveal') {
+          setControlsAvailable(true);
+          render(0, false);
+          play(false, false);
+        } else {
+          pause(false);
+          setControlsAvailable(true);
+          render(0, false);
+          status.textContent = `Ready · step 0 of ${count}`;
+        }
+        root.classList.add('motion-ready');
+      });
+    })();
+  </script>
+</body>
+</html>

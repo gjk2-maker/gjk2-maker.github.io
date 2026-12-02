@@ -66,6 +66,10 @@ article{padding-block:clamp(2rem,5vw,3.2rem)}
 
 /* org chart: plain HTML so it reflows on a phone */
 .org{margin:clamp(1.8rem,4vw,2.6rem) 0;padding:clamp(1.1rem,3vw,1.8rem);border:1px solid var(--line);border-radius:16px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:0}
+.hq-plan{padding:clamp(.5rem,2vw,1rem)}
+.hq-plan iframe{width:100%;height:860px;border:0;border-radius:10px;background:#f5f5f5;display:block}
+.hq-plan figcaption a{color:var(--navy)}
+@media (max-width:640px){.hq-plan iframe{height:560px}}
 .org figcaption{align-self:flex-start;font-size:var(--s2);color:var(--muted);margin-top:1.2rem;max-width:68ch}
 .node{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:.65rem .95rem;text-align:center;min-width:0}
 .node strong{display:block;font-weight:600;font-size:.98rem;line-height:1.3}
@@ -130,6 +134,11 @@ footer .wrap{display:flex;flex-direction:column;gap:.8rem}
         <div class="node"><strong>Brand Library</strong><small>Who I am and how I sound</small></div>
       </div>
       <figcaption>The roles, not the wiring. What each department does inside will keep changing.</figcaption>
+    </figure>
+
+    <figure class="org hq-plan" aria-label="KASCORP HQ floor plan">
+      <iframe src="/notes/kascorp-hq/" title="KASCORP HQ floor plan, with John walking one request from the front door to the exit" loading="lazy"></iframe>
+      <figcaption>The same company as a building. Follow John, one request, from the front door to the exit. <a href="/notes/kascorp-hq/">Open the floor plan full screen</a>.</figcaption>
     </figure>
 
     <div class="prose">
