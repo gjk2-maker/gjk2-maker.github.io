@@ -192,20 +192,23 @@
     body { padding: 24px 16px; }
     svg { min-width: 0 !important; }
     @media (max-width: 640px) { body { min-height: 0; padding: 12px 8px; } h1 { font-size: 22px; margin-bottom: 8px; } }
+    .motion-ready .flow-route { animation: flow-march 0.9s linear infinite; }
+    @keyframes flow-march { to { stroke-dashoffset: -10; } }
     .walker { display: none; }
     .motion-ready .walker {
       display: inline;
-      offset-path: path('M 176 239 L 240 207 L 318 246 L 364 269 L 424 299 L 476 273 L 408 239 L 474 206 L 408 239 L 476 273 L 404 309 L 490 352 L 532 331 L 452 371 L 434 380');
+      offset-path: path('M 176 239 L 240 207 L 318 246 L 364 269 L 424 299 L 480 271 L 404 233 L 466 202 L 484 211 L 414 246 L 480 279 L 412 313 L 458 336 L 514 308 L 546 324 L 516 339 L 434 380');
       offset-rotate: 0deg;
       offset-anchor: 0 0;
-      animation: john-walk 33.9s linear infinite;
+      animation: john-walk 35.3s linear infinite;
     }
     .motion-ready .john-leg { animation: john-step .5s steps(2) infinite; transform-box: fill-box; }
     .motion-ready .john-leg-b { animation-delay: .25s; }
-    @keyframes john-walk { 0.00% { offset-distance: 0.00%; } 6.21% { offset-distance: 7.39%; } 13.78% { offset-distance: 16.40%; } 18.25% { offset-distance: 21.71%; } 22.97% { offset-distance: 21.71%; } 28.80% { offset-distance: 28.64%; } 33.84% { offset-distance: 34.64%; } 40.44% { offset-distance: 42.49%; } 46.85% { offset-distance: 50.12%; } 52.75% { offset-distance: 50.12%; } 59.16% { offset-distance: 57.74%; } 65.76% { offset-distance: 65.59%; } 72.75% { offset-distance: 73.90%; } 81.10% { offset-distance: 83.83%; } 85.17% { offset-distance: 88.68%; } 88.72% { offset-distance: 88.68%; } 96.48% { offset-distance: 97.92%; } 98.23% { offset-distance: 100.00%; } 100.00% { offset-distance: 100.00%; } }
+    @keyframes john-walk { 0.00% { offset-distance: 0.00%; } 5.96% { offset-distance: 7.03%; } 13.22% { offset-distance: 15.60%; } 17.50% { offset-distance: 20.66%; } 22.03% { offset-distance: 20.66%; } 27.62% { offset-distance: 27.25%; } 32.83% { offset-distance: 33.41%; } 39.90% { offset-distance: 41.76%; } 45.68% { offset-distance: 48.57%; } 47.35% { offset-distance: 50.55%; } 53.01% { offset-distance: 50.55%; } 59.53% { offset-distance: 58.24%; } 65.67% { offset-distance: 65.49%; } 72.00% { offset-distance: 72.97%; } 76.29% { offset-distance: 78.02%; } 81.50% { offset-distance: 84.18%; } 84.48% { offset-distance: 87.69%; } 87.27% { offset-distance: 90.99%; } 90.67% { offset-distance: 90.99%; } 98.30% { offset-distance: 100.00%; } 100.00% { offset-distance: 100.00%; } }
     @keyframes john-step { 0% { transform: translateY(0); } 100% { transform: translateY(-1.5px); } }
     [data-motion-root]:has(.john-toggle:checked) .walker,
-    [data-motion-root]:has(.john-toggle:checked) .john-leg { animation-play-state: paused; }
+    [data-motion-root]:has(.john-toggle:checked) .john-leg,
+    [data-motion-root]:has(.john-toggle:checked) .flow-route { animation-play-state: paused; }
     .john-note { display: none; }
     .motion-ready .john-note {
       display: flex; align-items: center; gap: 8px; margin-top: 12px;
@@ -279,6 +282,7 @@
         <g data-motion-item data-step="4" data-appear aria-label="Privacy check tagged"><g data-role="tag" data-name="Privacy check" data-at="322 270 6"><rect x="386" y="350" width="152" height="32" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="462" y="366" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Privacy check</text><text x="462" y="377" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">nothing leaves unchecked</text></g></g>
         <g data-motion-item data-step="4" data-appear aria-label="Brand library tagged"><g data-role="tag" data-name="Brand library" data-at="432 268 6"><rect x="504" y="404" width="140" height="32" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="574" y="420" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Brand library</text><text x="574" y="431" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">voice · proof · offers</text></g></g>
         </g>
+        <g data-role="route" aria-hidden="true"><path class="flow-route" d="M 176 239 L 240 207 L 318 246 L 364 269 L 424 299 L 480 271 L 404 233 L 466 202 L 484 211 L 414 246 L 480 279 L 412 313 L 458 336 L 514 308 L 546 324 L 516 339 L 434 380" fill="none" stroke="#bf4520" stroke-opacity="0.6" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round"/><path d="M 429 375 L 434 380 L 439 377" fill="none" stroke="#bf4520" stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
         <g data-role="staff" aria-hidden="true"><rect x="393.6" y="112.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="396" cy="109.4" r="2.4" fill="#4f5d75"/><rect x="525.6" y="192.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="528" cy="189.4" r="2.4" fill="#4f5d75"/><rect x="639.6" y="235.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="642" cy="232.4" r="2.4" fill="#4f5d75"/><rect x="759.6" y="295.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="762" cy="292.4" r="2.4" fill="#4f5d75"/><rect x="371.6" y="219.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="374" cy="216.4" r="2.4" fill="#4f5d75"/><rect x="549.6" y="312.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="552" cy="309.4" r="2.4" fill="#4f5d75"/><rect x="639.6" y="371.2" width="4.8" height="7.2" rx="2.4" fill="#4f5d75"/><circle cx="642" cy="368.4" r="2.4" fill="#4f5d75"/></g>
         <g class="walker" data-motion-decorative aria-hidden="true" focusable="false"><rect x="-14" y="-33" width="28" height="11" rx="2" fill="#ffffff" stroke="#bf4520" stroke-width="0.6"/><text x="0" y="-25" text-anchor="middle" fill="#bf4520" font-size="7.5" font-weight="600" font-family="'Geist', system-ui, sans-serif">John</text><rect x="-3.5" y="-13" width="7" height="11" rx="3.5" fill="#bf4520"/><circle cx="0" cy="-16.5" r="3.5" fill="#bf4520"/><rect class="john-leg" x="-3" y="-3" width="2.4" height="4" rx="1" fill="#bf4520"/><rect class="john-leg john-leg-b" x="0.6" y="-3" width="2.4" height="4" rx="1" fill="#bf4520"/></g>
         <text x="110" y="500" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">FOCAL ROOM</text>
