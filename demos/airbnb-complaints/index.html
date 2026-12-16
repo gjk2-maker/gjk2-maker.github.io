@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What do New York Airbnb guests complain about? · Demo · Gyewava Jonathan Kasule</title>
+<meta name="description" content="An interactive explorer of about one million New York Airbnb reviews: complaint rates by borough, neighbourhood, host type and year, plus how well text models detect them.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What do New York Airbnb guests complain about?">
+<meta property="og:description" content="About one million reviews, five boroughs, 108 neighbourhoods. Location complaints lead everywhere; reviews of superhosts contain complaint language less often.">
+<meta property="og:url" content="https://gjk2-maker.github.io/demos/airbnb-complaints/">
+<meta property="og:image" content="https://gjk2-maker.github.io/photos/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E1027'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='24' font-weight='700' fill='%23D6B25E' text-anchor='middle'%3EGJK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<script data-goatcounter="https://gjk2.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* Layout: question and answer, one control strip, the explorer, then the host and time views, then the model check */
+.back{font-size:var(--s2);color:var(--muted);text-decoration:none}
+.back:hover{color:var(--ink)}
+.top h1{font-size:clamp(2.4rem,6vw,4.2rem);margin-block:.8rem 1rem;max-width:20ch;line-height:1}
+.answer{font-size:1.12rem;color:var(--muted)}
+.answer strong{color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:end;margin-bottom:var(--s4)}
+.ctl{display:flex;flex-direction:column;gap:.35rem}
+.ctl>span{font-family:var(--mono);font-size:var(--s1);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{font:500 var(--s2)/1 var(--body);border:0;background:transparent;color:var(--muted);padding:.55rem .8rem;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--gold-btn);color:#16130A}
+select{font:500 var(--s2)/1 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.6rem 2rem .6rem .9rem;appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.verdict{border-left:3px solid var(--gold-btn);background:var(--surface);padding:var(--s3) var(--s4);border-radius:0 10px 10px 0;margin-bottom:var(--s4)}
+figure{margin:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:var(--s3) var(--s3) var(--s2)}
+figcaption{font-size:var(--s2);font-weight:600;margin-bottom:.5rem}
+.hbars{display:flex;flex-direction:column;gap:.35rem}
+.hb{display:grid;grid-template-columns:minmax(0,11rem) 1fr 3.6rem;align-items:center;gap:.7rem;font-size:var(--s2)}
+.hb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .nm small{color:var(--muted);font-size:.72rem;margin-left:.3rem}
+.hb .tr{position:relative;height:14px;border-radius:7px;background:var(--raise)}
+.hb .fl{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--lilac);transition:width .6s cubic-bezier(.2,.75,.2,1)}
+.hb.hi .fl{background:var(--gold-btn)}
+.hb .avg{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.hb .v{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:var(--s1);color:var(--muted);margin-top:.7rem;font-family:var(--mono)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+@media (max-width:560px){.hb{grid-template-columns:minmax(0,7.5rem) 1fr 3.2rem;gap:.5rem}}
+svg{display:block;width:100%;height:auto;font-family:var(--mono);font-size:11px}
+svg .ax{stroke:var(--line)}
+svg text{fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:var(--s1);font-family:var(--mono);color:var(--muted);margin-top:.4rem}
+.legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.35rem;vertical-align:-.05rem}
+table{width:100%;border-collapse:collapse;font-size:var(--s2);background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:.65rem .8rem;border-bottom:1px solid var(--line)}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td:first-child{font-family:var(--body)}
+thead th{font-family:var(--mono);font-size:var(--s1);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+.tbl{overflow-x:auto}
+.sub{color:var(--muted);margin-block:.5rem var(--s4)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s5)}
+@media (max-width:860px){.notes{grid-template-columns:1fr;gap:var(--s4)}}
+.notes h3{margin-bottom:.5rem}
+.notes ul{margin:0;padding-left:1.1rem;color:var(--muted);font-size:.95rem}
+.notes li+li{margin-top:.35rem}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="mark" href="/" aria-label="Gyewava Jonathan Kasule, home">GJK<span>.</span></a>
+  <a class="back" href="/work/">← All work</a>
+</div></header>
+
+<main>
+  <div class="page-head top"><div class="wrap">
+    <div class="eyebrow">Demo · NLP · Inside Airbnb, New York City</div>
+    <h1>What do New York Airbnb guests complain about?</h1>
+    <p class="answer"><strong>Location, by a wide margin.</strong> About 1 in 12 of roughly one million reviews uses complaint language, and location complaints lead in every borough. Reviews of superhosts contain complaint language less often, for every type. Explore the rates below.</p>
+  </div></div>
+
+  <section class="band"><div class="wrap">
+    <div class="controls">
+      <div class="ctl"><span>Complaint</span>
+        <div class="seg" role="group" aria-label="Complaint type" id="type">
+          <button type="button" data-t="any_complaint" aria-pressed="true">Any</button>
+          <button type="button" data-t="flag_location" aria-pressed="false">Location</button>
+          <button type="button" data-t="flag_cleanliness" aria-pressed="false">Cleanliness</button>
+          <button type="button" data-t="flag_value" aria-pressed="false">Value</button>
+          <button type="button" data-t="flag_communication" aria-pressed="false">Communication</button>
+        </div></div>
+      <div class="ctl"><span>Area</span><select id="area" aria-label="Area"></select></div>
+    </div>
+    <div class="verdict" aria-live="polite"><p id="verdict"></p></div>
+    <figure>
+      <figcaption id="cap"></figcaption>
+      <div class="hbars" id="bars" role="list"></div>
+      <p class="note" id="note"></p>
+    </figure>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <h2>Who and when</h2>
+    <p class="sub">The same complaint type, split by host status and by the year the review was written.</p>
+    <div class="grid2">
+      <figure>
+        <figcaption>Superhosts against other hosts</figcaption>
+        <div class="hbars" id="hosts"></div>
+        <p class="note">Share of each group's reviews flagged for this complaint.</p>
+      </figure>
+      <figure>
+        <figcaption>Complaint rate by year</figcaption>
+        <svg id="years" viewBox="0 0 520 260" role="img" aria-label="Complaint rate by year"></svg>
+        <p class="note" id="ynote"></p>
+      </figure>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <h2>Can a model find them?</h2>
+    <p class="sub">The team trained 12 text models (logistic regression, linear SVM and SGD) to spot each complaint type from the review text, with labels built from guests' own low sub-scores. The best model per type, by AUC:</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Complaint</th><th>Best model</th><th>AUC</th><th>Recall</th><th>Precision</th><th>F1</th></tr></thead>
+      <tbody>
+        <tr><td>Cleanliness</td><td>SGD classifier</td><td>0.986</td><td>0.834</td><td>0.056</td><td>0.105</td></tr>
+        <tr><td>Communication</td><td>SGD classifier</td><td>0.996</td><td>0.714</td><td>0.028</td><td>0.054</td></tr>
+        <tr><td>Location</td><td>SGD classifier</td><td>0.977</td><td>0.653</td><td>0.018</td><td>0.034</td></tr>
+        <tr><td>Value</td><td>SGD classifier</td><td>0.985</td><td>0.691</td><td>0.029</td><td>0.055</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub" style="margin-top:var(--s4)"><strong style="color:var(--ink)">Read it this way:</strong> the models rank complaining reviews far above the rest (AUC near 1) and catch most of them (recall 0.65–0.83). But true complaints are so rare that most flagged reviews are false alarms, which keeps precision and F1 low. Useful as a triage filter for a human reviewer, not as an automatic verdict.</p>
+  </div></section>
+
+  <section class="band"><div class="wrap notes">
+    <div>
+      <h3>Data</h3>
+      <ul>
+        <li>Source: <a href="https://insideairbnb.com/" target="_blank" rel="noopener">Inside Airbnb</a>, New York City listings and reviews (snapshot scraped February 2026), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The rates shown are aggregated from that data; the source records are not reproduced.</li>
+        <li>About one million reviews joined to 24,948 listings across 5 boroughs. Neighbourhoods appear when they have at least 1,000 reviews (108 of them).</li>
+        <li>Only aggregated rates appear here: no reviews, guest names or host names.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Method</h3>
+      <ul>
+        <li>The explorer uses keyword flags: a review counts toward a complaint type when it uses that type's complaint vocabulary.</li>
+        <li>The models were trained separately, on labels from guests' low cleanliness, location, value and communication sub-scores, using TF-IDF text features and balanced class weights.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Limits</h3>
+      <ul>
+        <li>Keyword flags miss sarcasm and implied complaints, and catch some neutral mentions.</li>
+        <li>Non-English reviews are under-counted.</li>
+        <li>2020 and the partial 2026 have far fewer reviews than other years.</li>
+      </ul>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap"><span>A four-person team project in Natural Language Processing at Fordham Gabelli, Spring 2026.</span><a class="more" href="/work/#case-airbnb">Back to the case study</a></div></footer>
+
+<script>
+(function(){
+  var D={"total":{"flag_cleanliness":1.862,"flag_location":5.978,"flag_value":0.815,"flag_communication":0.362,"any_complaint":8.238,"n":1003216,"listings":24948},"years":["2009","2026"],"boroughs":{"Bronx":{"flag_cleanliness":2.114,"flag_location":5.399,"flag_value":0.74,"flag_communication":0.333,"any_complaint":7.788,"n":31226,"listings":808},"Brooklyn":{"flag_cleanliness":1.688,"flag_location":5.917,"flag_value":0.662,"flag_communication":0.26,"any_complaint":7.883,"n":420703,"listings":9509},"Manhattan":{"flag_cleanliness":2.027,"flag_location":6.379,"flag_value":1.044,"flag_communication":0.518,"any_complaint":8.993,"n":367297,"listings":10484},"Queens":{"flag_cleanliness":1.917,"flag_location":5.43,"flag_value":0.716,"flag_communication":0.296,"any_complaint":7.664,"n":170048,"listings":3858},"Staten Island":{"flag_cleanliness":1.513,"flag_location":5.222,"flag_value":0.732,"flag_communication":0.201,"any_complaint":7.036,"n":13942,"listings":289}},"neighbourhoods":[{"flag_cleanliness":1.946,"flag_location":4.892,"flag_value":0.789,"flag_communication":0.21,"any_complaint":7.102,"n":1901,"listings":32,"borough":"Bronx","name":"Allerton"},{"flag_cleanliness":1.72,"flag_location":5.373,"flag_value":0.543,"flag_communication":0.362,"any_complaint":7.395,"n":3313,"listings":35,"borough":"Bronx","name":"Concourse"},{"flag_cleanliness":1.66,"flag_location":5.118,"flag_value":0.553,"flag_communication":0.207,"any_complaint":6.777,"n":1446,"listings":35,"borough":"Bronx","name":"Longwood"},{"flag_cleanliness":1.078,"flag_location":3.922,"flag_value":0.49,"flag_communication":0.0,"any_complaint":4.902,"n":1020,"listings":27,"borough":"Bronx","name":"Morris Park"},{"flag_cleanliness":2.012,"flag_location":7.073,"flag_value":0.844,"flag_communication":0.26,"any_complaint":9.474,"n":1541,"listings":43,"borough":"Bronx","name":"Mott Haven"},{"flag_cleanliness":3.122,"flag_location":6.979,"flag_value":0.643,"flag_communication":0.918,"any_complaint":10.101,"n":1089,"listings":25,"borough":"Bronx","name":"Mount Hope"},{"flag_cleanliness":2.138,"flag_location":3.947,"flag_value":0.932,"flag_communication":0.274,"any_complaint":6.469,"n":1824,"listings":25,"borough":"Bronx","name":"Pelham Gardens"},{"flag_cleanliness":2.416,"flag_location":4.781,"flag_value":0.755,"flag_communication":0.453,"any_complaint":7.801,"n":1987,"listings":55,"borough":"Bronx","name":"Wakefield"},{"flag_cleanliness":1.325,"flag_location":4.859,"flag_value":0.795,"flag_communication":0.088,"any_complaint":6.714,"n":1132,"listings":19,"borough":"Brooklyn","name":"Bath Beach"},{"flag_cleanliness":1.892,"flag_location":5.212,"flag_value":0.504,"flag_communication":0.126,"any_complaint":7.104,"n":2379,"listings":85,"borough":"Brooklyn","name":"Bay Ridge"},{"flag_cleanliness":1.506,"flag_location":5.975,"flag_value":0.616,"flag_communication":0.255,"any_complaint":7.786,"n":96325,"listings":1830,"borough":"Brooklyn","name":"Bedford-Stuyvesant"},{"flag_cleanliness":2.167,"flag_location":6.609,"flag_value":1.029,"flag_communication":0.542,"any_complaint":9.263,"n":1846,"listings":34,"borough":"Brooklyn","name":"Bensonhurst"},{"flag_cleanliness":1.167,"flag_location":6.282,"flag_value":0.785,"flag_communication":0.064,"any_complaint":7.789,"n":4712,"listings":96,"borough":"Brooklyn","name":"Boerum Hill"},{"flag_cleanliness":2.005,"flag_location":5.837,"flag_value":1.12,"flag_communication":0.472,"any_complaint":8.55,"n":1696,"listings":51,"borough":"Brooklyn","name":"Borough Park"},{"flag_cleanliness":1.511,"flag_location":4.003,"flag_value":0.604,"flag_communication":0.302,"any_complaint":5.74,"n":1324,"listings":36,"borough":"Brooklyn","name":"Brighton Beach"},{"flag_cleanliness":1.864,"flag_location":5.398,"flag_value":0.386,"flag_communication":0.129,"any_complaint":7.069,"n":1556,"listings":45,"borough":"Brooklyn","name":"Brooklyn Heights"},{"flag_cleanliness":2.253,"flag_location":6.57,"flag_value":0.522,"flag_communication":0.308,"any_complaint":8.942,"n":4216,"listings":73,"borough":"Brooklyn","name":"Brownsville"},{"flag_cleanliness":1.805,"flag_location":6.082,"flag_value":0.64,"flag_communication":0.309,"any_complaint":8.13,"n":32966,"listings":939,"borough":"Brooklyn","name":"Bushwick"},{"flag_cleanliness":1.905,"flag_location":5.436,"flag_value":0.817,"flag_communication":0.226,"any_complaint":7.777,"n":12858,"listings":183,"borough":"Brooklyn","name":"Canarsie"},{"flag_cleanliness":0.789,"flag_location":5.988,"flag_value":0.446,"flag_communication":0.12,"any_complaint":7.052,"n":5828,"listings":107,"borough":"Brooklyn","name":"Carroll Gardens"},{"flag_cleanliness":1.461,"flag_location":5.499,"flag_value":0.529,"flag_communication":0.252,"any_complaint":7.169,"n":11912,"listings":246,"borough":"Brooklyn","name":"Clinton Hill"},{"flag_cleanliness":1.371,"flag_location":4.219,"flag_value":0.686,"flag_communication":0.158,"any_complaint":6.013,"n":1896,"listings":39,"borough":"Brooklyn","name":"Cobble Hill"},{"flag_cleanliness":1.602,"flag_location":5.995,"flag_value":0.625,"flag_communication":0.273,"any_complaint":7.812,"n":35215,"listings":799,"borough":"Brooklyn","name":"Crown Heights"},{"flag_cleanliness":2.341,"flag_location":6.785,"flag_value":0.844,"flag_communication":0.334,"any_complaint":9.205,"n":6279,"listings":137,"borough":"Brooklyn","name":"Cypress Hills"},{"flag_cleanliness":2.663,"flag_location":7.43,"flag_value":0.681,"flag_communication":0.062,"any_complaint":9.907,"n":1615,"listings":15,"borough":"Brooklyn","name":"DUMBO"},{"flag_cleanliness":1.596,"flag_location":5.744,"flag_value":2.274,"flag_communication":0.598,"any_complaint":9.055,"n":2507,"listings":51,"borough":"Brooklyn","name":"Downtown Brooklyn"},{"flag_cleanliness":1.963,"flag_location":6.408,"flag_value":0.815,"flag_communication":0.268,"any_complaint":8.717,"n":16807,"listings":387,"borough":"Brooklyn","name":"East Flatbush"},{"flag_cleanliness":2.533,"flag_location":6.361,"flag_value":0.721,"flag_communication":0.287,"any_complaint":8.967,"n":12200,"listings":236,"borough":"Brooklyn","name":"East New York"},{"flag_cleanliness":1.25,"flag_location":5.434,"flag_value":0.546,"flag_communication":0.28,"any_complaint":6.995,"n":13195,"listings":320,"borough":"Brooklyn","name":"Flatbush"},{"flag_cleanliness":2.295,"flag_location":5.387,"flag_value":1.084,"flag_communication":0.128,"any_complaint":8.097,"n":3137,"listings":78,"borough":"Brooklyn","name":"Flatlands"},{"flag_cleanliness":1.281,"flag_location":6.141,"flag_value":0.532,"flag_communication":0.145,"any_complaint":7.676,"n":8272,"listings":213,"borough":"Brooklyn","name":"Fort Greene"},{"flag_cleanliness":4.903,"flag_location":5.23,"flag_value":1.43,"flag_communication":0.592,"any_complaint":10.235,"n":4895,"listings":90,"borough":"Brooklyn","name":"Fort Hamilton"},{"flag_cleanliness":1.056,"flag_location":5.993,"flag_value":0.698,"flag_communication":0.097,"any_complaint":7.406,"n":6157,"listings":100,"borough":"Brooklyn","name":"Gowanus"},{"flag_cleanliness":2.371,"flag_location":5.657,"flag_value":0.7,"flag_communication":0.216,"any_complaint":8.19,"n":1856,"listings":43,"borough":"Brooklyn","name":"Gravesend"},{"flag_cleanliness":1.329,"flag_location":6.423,"flag_value":0.697,"flag_communication":0.238,"any_complaint":8.187,"n":12190,"listings":412,"borough":"Brooklyn","name":"Greenpoint"},{"flag_cleanliness":2.183,"flag_location":5.808,"flag_value":0.699,"flag_communication":0.437,"any_complaint":8.21,"n":2290,"listings":77,"borough":"Brooklyn","name":"Kensington"},{"flag_cleanliness":1.368,"flag_location":6.675,"flag_value":0.539,"flag_communication":0.207,"any_complaint":8.25,"n":2412,"listings":51,"borough":"Brooklyn","name":"Midwood"},{"flag_cleanliness":0.894,"flag_location":4.497,"flag_value":0.573,"flag_communication":0.182,"any_complaint":5.74,"n":14320,"listings":224,"borough":"Brooklyn","name":"Park Slope"},{"flag_cleanliness":0.813,"flag_location":4.688,"flag_value":0.407,"flag_communication":0.217,"any_complaint":5.881,"n":7380,"listings":143,"borough":"Brooklyn","name":"Prospect Heights"},{"flag_cleanliness":1.767,"flag_location":6.493,"flag_value":0.681,"flag_communication":0.349,"any_complaint":8.446,"n":12337,"listings":270,"borough":"Brooklyn","name":"Prospect-Lefferts Gardens"},{"flag_cleanliness":1.924,"flag_location":7.184,"flag_value":0.77,"flag_communication":0.257,"any_complaint":9.493,"n":1559,"listings":28,"borough":"Brooklyn","name":"Red Hook"},{"flag_cleanliness":1.801,"flag_location":5.36,"flag_value":0.549,"flag_communication":0.286,"any_complaint":7.25,"n":4552,"listings":77,"borough":"Brooklyn","name":"Sheepshead Bay"},{"flag_cleanliness":0.968,"flag_location":4.467,"flag_value":0.662,"flag_communication":0.204,"any_complaint":5.978,"n":5888,"listings":127,"borough":"Brooklyn","name":"South Slope"},{"flag_cleanliness":3.366,"flag_location":5.612,"flag_value":0.683,"flag_communication":0.333,"any_complaint":9.183,"n":11707,"listings":207,"borough":"Brooklyn","name":"Sunset Park"},{"flag_cleanliness":1.713,"flag_location":6.263,"flag_value":0.624,"flag_communication":0.235,"any_complaint":8.185,"n":45060,"listings":1458,"borough":"Brooklyn","name":"Williamsburg"},{"flag_cleanliness":1.033,"flag_location":6.195,"flag_value":0.344,"flag_communication":0.188,"any_complaint":7.384,"n":3196,"listings":71,"borough":"Brooklyn","name":"Windsor Terrace"},{"flag_cleanliness":2.123,"flag_location":6.462,"flag_value":1.124,"flag_communication":0.59,"any_complaint":9.175,"n":24730,"listings":581,"borough":"Manhattan","name":"Chelsea"},{"flag_cleanliness":3.027,"flag_location":8.764,"flag_value":1.281,"flag_communication":0.518,"any_complaint":12.001,"n":11399,"listings":197,"borough":"Manhattan","name":"Chinatown"},{"flag_cleanliness":1.374,"flag_location":6.51,"flag_value":0.636,"flag_communication":0.247,"any_complaint":8.121,"n":19801,"listings":472,"borough":"Manhattan","name":"East Harlem"},{"flag_cleanliness":1.967,"flag_location":6.988,"flag_value":0.863,"flag_communication":0.285,"any_complaint":9.32,"n":22467,"listings":658,"borough":"Manhattan","name":"East Village"},{"flag_cleanliness":1.78,"flag_location":3.144,"flag_value":1.394,"flag_communication":0.508,"any_complaint":6.171,"n":16351,"listings":355,"borough":"Manhattan","name":"Financial District"},{"flag_cleanliness":1.784,"flag_location":5.668,"flag_value":2.497,"flag_communication":1.149,"any_complaint":9.711,"n":2523,"listings":47,"borough":"Manhattan","name":"Flatiron District"},{"flag_cleanliness":3.263,"flag_location":7.283,"flag_value":0.99,"flag_communication":0.371,"any_complaint":10.654,"n":6467,"listings":183,"borough":"Manhattan","name":"Gramercy"},{"flag_cleanliness":1.324,"flag_location":8.914,"flag_value":1.147,"flag_communication":0.53,"any_complaint":10.856,"n":2266,"listings":136,"borough":"Manhattan","name":"Greenwich Village"},{"flag_cleanliness":1.522,"flag_location":5.606,"flag_value":0.677,"flag_communication":0.328,"any_complaint":7.471,"n":57889,"listings":1248,"borough":"Manhattan","name":"Harlem"},{"flag_cleanliness":2.11,"flag_location":6.992,"flag_value":1.239,"flag_communication":0.696,"any_complaint":9.988,"n":35354,"listings":988,"borough":"Manhattan","name":"Hell's Kitchen"},{"flag_cleanliness":1.816,"flag_location":8.53,"flag_value":0.959,"flag_communication":0.103,"any_complaint":10.723,"n":2919,"listings":111,"borough":"Manhattan","name":"Inwood"},{"flag_cleanliness":2.685,"flag_location":7.213,"flag_value":1.122,"flag_communication":0.381,"any_complaint":9.978,"n":4991,"listings":262,"borough":"Manhattan","name":"Kips Bay"},{"flag_cleanliness":2.272,"flag_location":5.7,"flag_value":1.363,"flag_communication":1.157,"any_complaint":9.087,"n":2421,"listings":83,"borough":"Manhattan","name":"Little Italy"},{"flag_cleanliness":1.806,"flag_location":6.92,"flag_value":1.089,"flag_communication":0.414,"any_complaint":9.255,"n":19103,"listings":409,"borough":"Manhattan","name":"Lower East Side"},{"flag_cleanliness":2.661,"flag_location":6.176,"flag_value":1.346,"flag_communication":0.867,"any_complaint":9.733,"n":43623,"listings":1161,"borough":"Manhattan","name":"Midtown"},{"flag_cleanliness":1.71,"flag_location":5.03,"flag_value":0.855,"flag_communication":0.302,"any_complaint":7.093,"n":1988,"listings":120,"borough":"Manhattan","name":"Morningside Heights"},{"flag_cleanliness":1.89,"flag_location":6.789,"flag_value":1.408,"flag_communication":0.771,"any_complaint":9.682,"n":5185,"listings":259,"borough":"Manhattan","name":"Murray Hill"},{"flag_cleanliness":2.713,"flag_location":5.523,"flag_value":0.581,"flag_communication":0.291,"any_complaint":8.236,"n":1032,"listings":24,"borough":"Manhattan","name":"NoHo"},{"flag_cleanliness":1.707,"flag_location":7.571,"flag_value":0.773,"flag_communication":0.677,"any_complaint":9.858,"n":3104,"listings":116,"borough":"Manhattan","name":"Nolita"},{"flag_cleanliness":1.207,"flag_location":5.149,"flag_value":0.322,"flag_communication":0.322,"any_complaint":6.838,"n":1243,"listings":22,"borough":"Manhattan","name":"Roosevelt Island"},{"flag_cleanliness":2.052,"flag_location":6.452,"flag_value":1.081,"flag_communication":0.627,"any_complaint":9.18,"n":8137,"listings":178,"borough":"Manhattan","name":"SoHo"},{"flag_cleanliness":2.637,"flag_location":5.237,"flag_value":1.865,"flag_communication":1.277,"any_complaint":9.73,"n":10884,"listings":190,"borough":"Manhattan","name":"Theater District"},{"flag_cleanliness":1.977,"flag_location":6.357,"flag_value":1.124,"flag_communication":0.62,"any_complaint":8.876,"n":2580,"listings":79,"borough":"Manhattan","name":"Tribeca"},{"flag_cleanliness":2.485,"flag_location":7.077,"flag_value":1.037,"flag_communication":0.429,"any_complaint":9.805,"n":17267,"listings":944,"borough":"Manhattan","name":"Upper East Side"},{"flag_cleanliness":1.703,"flag_location":5.358,"flag_value":0.811,"flag_communication":0.29,"any_complaint":7.506,"n":22435,"listings":878,"borough":"Manhattan","name":"Upper West Side"},{"flag_cleanliness":1.934,"flag_location":6.132,"flag_value":0.775,"flag_communication":0.446,"any_complaint":8.28,"n":11220,"listings":387,"borough":"Manhattan","name":"Washington Heights"},{"flag_cleanliness":1.47,"flag_location":10.773,"flag_value":0.811,"flag_communication":0.266,"any_complaint":12.357,"n":7890,"listings":297,"borough":"Manhattan","name":"West Village"},{"flag_cleanliness":1.924,"flag_location":7.986,"flag_value":0.67,"flag_communication":0.204,"any_complaint":9.997,"n":3431,"listings":72,"borough":"Queens","name":"Arverne"},{"flag_cleanliness":1.562,"flag_location":5.957,"flag_value":0.679,"flag_communication":0.414,"any_complaint":7.978,"n":20042,"listings":411,"borough":"Queens","name":"Astoria"},{"flag_cleanliness":1.576,"flag_location":4.239,"flag_value":0.707,"flag_communication":0.543,"any_complaint":6.413,"n":1840,"listings":40,"borough":"Queens","name":"Bayside"},{"flag_cleanliness":1.825,"flag_location":4.745,"flag_value":0.821,"flag_communication":0.182,"any_complaint":6.934,"n":1096,"listings":29,"borough":"Queens","name":"Briarwood"},{"flag_cleanliness":2.61,"flag_location":4.71,"flag_value":0.764,"flag_communication":0.255,"any_complaint":7.702,"n":1571,"listings":42,"borough":"Queens","name":"Cambria Heights"},{"flag_cleanliness":1.345,"flag_location":4.384,"flag_value":0.608,"flag_communication":0.217,"any_complaint":6.076,"n":2304,"listings":41,"borough":"Queens","name":"Corona"},{"flag_cleanliness":1.387,"flag_location":4.982,"flag_value":0.706,"flag_communication":0.315,"any_complaint":6.911,"n":7929,"listings":144,"borough":"Queens","name":"Ditmars Steinway"},{"flag_cleanliness":2.319,"flag_location":6.383,"flag_value":0.618,"flag_communication":0.199,"any_complaint":8.835,"n":13583,"listings":159,"borough":"Queens","name":"East Elmhurst"},{"flag_cleanliness":2.019,"flag_location":5.674,"flag_value":0.527,"flag_communication":0.327,"any_complaint":7.801,"n":5499,"listings":213,"borough":"Queens","name":"Elmhurst"},{"flag_cleanliness":1.765,"flag_location":4.29,"flag_value":0.538,"flag_communication":0.325,"any_complaint":6.38,"n":12634,"listings":285,"borough":"Queens","name":"Flushing"},{"flag_cleanliness":2.243,"flag_location":6.362,"flag_value":0.897,"flag_communication":0.082,"any_complaint":8.32,"n":2452,"listings":72,"borough":"Queens","name":"Forest Hills"},{"flag_cleanliness":2.106,"flag_location":6.182,"flag_value":0.543,"flag_communication":0.136,"any_complaint":7.677,"n":1472,"listings":48,"borough":"Queens","name":"Glendale"},{"flag_cleanliness":1.394,"flag_location":5.139,"flag_value":0.174,"flag_communication":0.174,"any_complaint":6.62,"n":1148,"listings":22,"borough":"Queens","name":"Howard Beach"},{"flag_cleanliness":2.306,"flag_location":5.392,"flag_value":0.563,"flag_communication":0.254,"any_complaint":7.952,"n":5508,"listings":146,"borough":"Queens","name":"Jackson Heights"},{"flag_cleanliness":2.359,"flag_location":4.29,"flag_value":0.848,"flag_communication":0.228,"any_complaint":7.019,"n":14034,"listings":214,"borough":"Queens","name":"Jamaica"},{"flag_cleanliness":1.768,"flag_location":4.756,"flag_value":0.854,"flag_communication":0.61,"any_complaint":7.561,"n":1640,"listings":41,"borough":"Queens","name":"Laurelton"},{"flag_cleanliness":1.874,"flag_location":5.476,"flag_value":1.026,"flag_communication":0.346,"any_complaint":8.041,"n":8967,"listings":260,"borough":"Queens","name":"Long Island City"},{"flag_cleanliness":2.852,"flag_location":5.541,"flag_value":0.754,"flag_communication":0.197,"any_complaint":8.492,"n":3050,"listings":56,"borough":"Queens","name":"Maspeth"},{"flag_cleanliness":3.269,"flag_location":6.486,"flag_value":0.868,"flag_communication":0.409,"any_complaint":9.397,"n":1958,"listings":60,"borough":"Queens","name":"Ozone Park"},{"flag_cleanliness":1.801,"flag_location":5.66,"flag_value":0.572,"flag_communication":0.172,"any_complaint":7.547,"n":3498,"listings":62,"borough":"Queens","name":"Queens Village"},{"flag_cleanliness":1.431,"flag_location":5.511,"flag_value":0.53,"flag_communication":0.318,"any_complaint":7.101,"n":1887,"listings":44,"borough":"Queens","name":"Rego Park"},{"flag_cleanliness":1.571,"flag_location":5.963,"flag_value":0.407,"flag_communication":0.145,"any_complaint":7.446,"n":3438,"listings":71,"borough":"Queens","name":"Richmond Hill"},{"flag_cleanliness":1.888,"flag_location":5.566,"flag_value":0.708,"flag_communication":0.236,"any_complaint":7.612,"n":5084,"listings":187,"borough":"Queens","name":"Ridgewood"},{"flag_cleanliness":1.493,"flag_location":5.288,"flag_value":0.512,"flag_communication":0.384,"any_complaint":6.908,"n":2345,"listings":46,"borough":"Queens","name":"Rockaway Beach"},{"flag_cleanliness":1.954,"flag_location":5.148,"flag_value":0.81,"flag_communication":0.214,"any_complaint":7.674,"n":4196,"listings":81,"borough":"Queens","name":"Rosedale"},{"flag_cleanliness":1.536,"flag_location":4.939,"flag_value":0.747,"flag_communication":0.56,"any_complaint":6.972,"n":4819,"listings":59,"borough":"Queens","name":"South Ozone Park"},{"flag_cleanliness":2.16,"flag_location":5.719,"flag_value":0.708,"flag_communication":0.272,"any_complaint":8.134,"n":5508,"listings":100,"borough":"Queens","name":"Springfield Gardens"},{"flag_cleanliness":2.202,"flag_location":4.274,"flag_value":0.851,"flag_communication":0.13,"any_complaint":7.012,"n":5405,"listings":100,"borough":"Queens","name":"St. Albans"},{"flag_cleanliness":1.591,"flag_location":5.371,"flag_value":0.753,"flag_communication":0.398,"any_complaint":7.317,"n":7038,"listings":194,"borough":"Queens","name":"Sunnyside"},{"flag_cleanliness":0.962,"flag_location":4.235,"flag_value":1.059,"flag_communication":0.192,"any_complaint":6.352,"n":1039,"listings":15,"borough":"Queens","name":"Whitestone"},{"flag_cleanliness":1.318,"flag_location":5.976,"flag_value":0.8,"flag_communication":0.094,"any_complaint":7.576,"n":2125,"listings":57,"borough":"Queens","name":"Woodhaven"},{"flag_cleanliness":2.289,"flag_location":5.823,"flag_value":0.971,"flag_communication":0.366,"any_complaint":8.295,"n":5461,"listings":229,"borough":"Queens","name":"Woodside"},{"flag_cleanliness":1.448,"flag_location":4.826,"flag_value":0.772,"flag_communication":0.097,"any_complaint":6.757,"n":1036,"listings":12,"borough":"Staten Island","name":"Clifton"},{"flag_cleanliness":1.296,"flag_location":6.695,"flag_value":0.648,"flag_communication":0.378,"any_complaint":8.315,"n":1852,"listings":28,"borough":"Staten Island","name":"St. George"},{"flag_cleanliness":1.283,"flag_location":5.498,"flag_value":0.55,"flag_communication":0.061,"any_complaint":6.903,"n":1637,"listings":38,"borough":"Staten Island","name":"Tompkinsville"}],"superhost":{"Other hosts":{"flag_cleanliness":2.247,"flag_location":6.208,"flag_value":0.909,"flag_communication":0.44,"any_complaint":8.83,"n":565014,"listings":18490},"Superhost":{"flag_cleanliness":1.352,"flag_location":5.718,"flag_value":0.666,"flag_communication":0.242,"any_complaint":7.462,"n":427769,"listings":6130}},"room":{"Entire home/apt":{"flag_cleanliness":1.945,"flag_location":6.735,"flag_value":0.813,"flag_communication":0.353,"any_complaint":8.96,"n":466687,"listings":13532},"Hotel room":{"flag_cleanliness":2.621,"flag_location":4.161,"flag_value":2.16,"flag_communication":1.22,"any_complaint":8.982,"n":4999,"listings":148},"Private room":{"flag_cleanliness":1.788,"flag_location":5.346,"flag_value":0.804,"flag_communication":0.364,"any_complaint":7.618,"n":523783,"listings":11133},"Shared room":{"flag_cleanliness":1.317,"flag_location":4.286,"flag_value":0.787,"flag_communication":0.219,"any_complaint":6.144,"n":7747,"listings":135}},"by_year":{"2012":{"flag_cleanliness":1.638,"flag_location":8.253,"flag_value":1.175,"flag_communication":0.216,"any_complaint":10.634,"n":3235,"listings":405},"2013":{"flag_cleanliness":1.634,"flag_location":7.97,"flag_value":0.91,"flag_communication":0.219,"any_complaint":9.941,"n":5935,"listings":671},"2014":{"flag_cleanliness":1.563,"flag_location":8.088,"flag_value":0.926,"flag_communication":0.271,"any_complaint":10.184,"n":11449,"listings":1281},"2015":{"flag_cleanliness":1.522,"flag_location":7.154,"flag_value":0.636,"flag_communication":0.229,"any_complaint":8.979,"n":23121,"listings":2740},"2016":{"flag_cleanliness":1.416,"flag_location":6.751,"flag_value":0.702,"flag_communication":0.258,"any_complaint":8.537,"n":39907,"listings":3965},"2017":{"flag_cleanliness":1.322,"flag_location":6.538,"flag_value":0.671,"flag_communication":0.238,"any_complaint":8.249,"n":55459,"listings":4551},"2018":{"flag_cleanliness":1.351,"flag_location":5.904,"flag_value":0.707,"flag_communication":0.239,"any_complaint":7.666,"n":78315,"listings":5496},"2019":{"flag_cleanliness":1.494,"flag_location":5.776,"flag_value":0.733,"flag_communication":0.27,"any_complaint":7.628,"n":101954,"listings":6598},"2020":{"flag_cleanliness":1.601,"flag_location":4.962,"flag_value":0.875,"flag_communication":0.397,"any_complaint":7.205,"n":39542,"listings":5517},"2021":{"flag_cleanliness":2.1,"flag_location":5.831,"flag_value":0.868,"flag_communication":0.399,"any_complaint":8.326,"n":79866,"listings":6348},"2022":{"flag_cleanliness":1.836,"flag_location":5.874,"flag_value":0.759,"flag_communication":0.292,"any_complaint":8.027,"n":135945,"listings":9232},"2023":{"flag_cleanliness":2.106,"flag_location":5.986,"flag_value":0.718,"flag_communication":0.346,"any_complaint":8.359,"n":154262,"listings":11140},"2024":{"flag_cleanliness":2.175,"flag_location":5.954,"flag_value":0.995,"flag_communication":0.471,"any_complaint":8.605,"n":118747,"listings":9558},"2025":{"flag_cleanliness":2.254,"flag_location":5.787,"flag_value":0.964,"flag_communication":0.543,"any_complaint":8.52,"n":141149,"listings":10731},"2026":{"flag_cleanliness":2.113,"flag_location":4.791,"flag_value":0.991,"flag_communication":0.77,"any_complaint":7.682,"n":12210,"listings":4051}}};
+  var T={any_complaint:'any complaint',flag_location:'location',flag_cleanliness:'cleanliness',flag_value:'value',flag_communication:'communication'};
+  var type='any_complaint',area='boroughs';
+  var areaSel=document.getElementById('area');
+  var B=Object.keys(D.boroughs);
+  areaSel.innerHTML='<option value="boroughs">All five boroughs</option>'+B.map(function(b){return '<option value="'+b+'">Neighbourhoods in '+b+'</option>'}).join('')+'<option value="top">Highest-rate neighbourhoods</option><option value="low">Lowest-rate neighbourhoods</option>';
+  function pct(v){return v.toFixed(v<1?2:1)+'%'}
+  function fmt(n){return n.toLocaleString('en-US')}
+  function bars(el,rows,avg,max){
+    el.innerHTML=rows.map(function(r,i){
+      return '<div class="hb'+(r.hi?' hi':'')+'" role="listitem" title="'+fmt(r.n)+' reviews"><span class="nm">'+r.name+(r.sub?'<small>'+r.sub+'</small>':'')+'</span><span class="tr"><span class="fl" style="width:'+(r.v/max*100).toFixed(1)+'%"></span>'+(avg!=null?'<span class="avg" style="left:'+(avg/max*100).toFixed(1)+'%" title="New York average"></span>':'')+'</span><span class="v">'+pct(r.v)+'</span></div>';
+    }).join('');
+  }
+  function update(){
+    var avg=D.total[type],rows,label;
+    if(area==='boroughs'){rows=B.map(function(b){var r=D.boroughs[b];return {name:b,v:r[type],n:r.n,sub:fmt(r.n)+' reviews'}});label='Five boroughs'}
+    else if(area==='top'||area==='low'){
+      rows=D.neighbourhoods.map(function(r){return {name:r.name,sub:r.borough,v:r[type],n:r.n}}).sort(function(a,b){return area==='top'?b.v-a.v:a.v-b.v}).slice(0,12);
+      label=(area==='top'?'Highest':'Lowest')+' rates among 108 neighbourhoods';
+    }else{rows=D.neighbourhoods.filter(function(r){return r.borough===area}).map(function(r){return {name:r.name,v:r[type],n:r.n,sub:''}});label='Neighbourhoods in '+area}
+    if(area!=='top'&&area!=='low')rows.sort(function(a,b){return b.v-a.v});
+    var max=Math.max.apply(null,rows.map(function(r){return r.v}).concat([avg]))*1.08;
+    rows.forEach(function(r){r.hi=r.v>avg});
+    bars(document.getElementById('bars'),rows,avg,max);
+    document.getElementById('cap').textContent=label+': share of reviews flagged for '+T[type];
+    document.getElementById('note').textContent='Gold bars sit above the New York average of '+pct(avg)+' (the dark line). Hover a bar for its review count.';
+    var top=rows.slice().sort(function(a,b){return b.v-a.v})[0];
+    var share=type==='any_complaint'?'':' That is '+Math.round(D.total[type]/D.total.any_complaint*100)+'% of the overall complaint rate.';
+    document.getElementById('verdict').innerHTML='<strong>'+pct(avg)+'</strong> of New York reviews use '+(type==='any_complaint'?'complaint language':T[type]+' complaint language')+'.'+share+' Highest in this view: <strong>'+top.name+'</strong> at '+pct(top.v)+'.';
+    var S=D.superhost,hm=Math.max(S.Superhost[type],S['Other hosts'][type])*1.15;
+    bars(document.getElementById('hosts'),[{name:'Superhosts',v:S.Superhost[type],n:S.Superhost.n},{name:'Other hosts',v:S['Other hosts'][type],n:S['Other hosts'].n,hi:true}],null,hm);
+    drawYears();
+  }
+  function drawYears(){
+    var svg=document.getElementById('years'),NS='http://www.w3.org/2000/svg';svg.innerHTML='';
+    var Y=Object.keys(D.by_year),W=520,H=260,L=44,R=12,Tp=12,Bt=30;
+    var vs=Y.map(function(y){return D.by_year[y][type]}),hi=Math.max.apply(null,vs)*1.15;
+    function el(t,a,x){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;svg.appendChild(e);return e}
+    function sx(i){return L+i*(W-L-R)/(Y.length-1)} function sy(v){return H-Bt-v/hi*(H-Tp-Bt)}
+    var step=hi>6?2:hi>2?1:hi>1?.5:.2;
+    for(var t=0;t<=hi;t+=step){el('line',{class:'ax',x1:L,x2:W-R,y1:sy(t),y2:sy(t)});el('text',{x:L-6,y:sy(t)+4,'text-anchor':'end'},(+t.toFixed(1))+'%')}
+    Y.forEach(function(y,i){if(i%2===0||i===Y.length-1)el('text',{x:sx(i),y:H-10,'text-anchor':'middle'},"'"+y.slice(2))});
+    el('path',{d:Y.map(function(y,i){return (i?'L':'M')+sx(i).toFixed(1)+' '+sy(vs[i]).toFixed(1)}).join(''),fill:'none',stroke:'var(--lilac)','stroke-width':2.4});
+    Y.forEach(function(y,i){var c=el('circle',{cx:sx(i),cy:sy(vs[i]),r:3.4,fill:(y==='2020'||y==='2026')?'var(--gold-btn)':'var(--lilac)'});var tt=document.createElementNS(NS,'title');tt.textContent=y+': '+pct(vs[i])+' of '+fmt(D.by_year[y].n)+' reviews';c.appendChild(tt)});
+    document.getElementById('ynote').textContent='Gold points (2020, partial 2026) rest on far fewer reviews. Years with under 2,000 reviews are left out.';
+  }
+  [].forEach.call(document.querySelectorAll('#type button'),function(b){b.addEventListener('click',function(){type=b.dataset.t;[].forEach.call(document.querySelectorAll('#type button'),function(o){o.setAttribute('aria-pressed',o===b)});update()})});
+  areaSel.addEventListener('change',function(){area=areaSel.value;update()});
+  update();
+})();
+</script>
+<script src="/assets/search.js"></script>
+</body>
+</html>

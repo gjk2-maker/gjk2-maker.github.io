@@ -81,12 +81,13 @@
       <div class="sec-head reveal"><div><span class="num">02</span><h2>Case studies</h2></div><p>Given a problem, find the data and design the analysis.</p></div>
       <div class="cards">
         <article class="card reveal" id="case-airbnb">
-          <a class="ph chart" href="../photos/case-airbnb-boroughs.jpg" target="_blank" rel="noopener" aria-label="Open the borough complaint chart full size"><img src="../photos/case-airbnb-boroughs.jpg" alt="Bar chart of complaint rates by New York borough: location complaints lead everywhere at about 5 to 6 percent of reviews, highest in Manhattan; cleanliness about 2 percent; value and communication under 1 percent" width="1100" height="494" loading="lazy"></a>
+          <a class="ph chart" href="../photos/case-airbnb-boroughs.jpg" target="_blank" rel="noopener" aria-label="Open the borough complaint chart full size"><img src="../photos/case-airbnb-boroughs.jpg" alt="Bar chart of complaint rates by New York borough: location complaints lead everywhere at about 5 to 6.5 percent of reviews, highest in Manhattan; cleanliness about 2 percent; value and communication under 1 percent" width="1100" height="494" loading="lazy"></a>
           <div class="in">
             <div class="meta"><span>NLP · Spring 2026</span><span>Team of four</span></div>
             <h3>Can a model tell what guests are complaining about?</h3>
             <p class="out">It ranks complaints well, but rare complaints keep precision low.</p>
-            <p>About 966,000 New York Airbnb reviews joined to their listings, with complaint labels built from guests' own sub-scores. Twelve text models across four complaint types (cleanliness, location, value, communication): the best reached an AUC between 0.977 and 0.996 on every type, while F1 stayed between 0.03 and 0.23 because so few reviews complain. Location complaints lead in every borough. Borough and superhost comparisons, then a listing recommender built on complaint patterns.</p>
+            <p>About one million New York Airbnb reviews joined to their listings (966,000 with usable text for modeling), with complaint labels built from guests' own sub-scores. Twelve text models across four complaint types (cleanliness, location, value, communication): the best reached an AUC between 0.977 and 0.996 on every type, while F1 stayed low (0.03–0.23 across all models) because so few reviews complain. Location complaints lead in every borough. Borough and superhost comparisons, then a listing recommender built on complaint patterns.</p>
+            <a class="more" href="../demos/airbnb-complaints/" style="position:relative;z-index:2">Explore the complaint data by borough →</a>
             <div class="tags"><span class="tag">NLP</span><span class="tag">Classification</span><span class="tag">Recommender</span></div>
           </div>
         </article>
