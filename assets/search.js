@@ -41,9 +41,9 @@
     {t:'March Data Crunch Madness, 3rd',u:'/work/#recognition',k:'Recognition',d:'A three-part tournament prediction system: 60+ features, 70.8% accuracy through Round 2.',s:['ml','predictive','sports','stats']},
     {t:'Fordham Consulting Case Competition, 3rd',u:'/work/#recognition',k:'Recognition',d:"ESPN's streaming strategy: a DCF, 3 options on 8 criteria, 6 variables stress-tested.",s:['finmodel','valuation','strategy']},
     {t:'CapitalSavvy, Investment Associate (Lead)',u:'/about/',k:'Experience',d:'Appraising public infrastructure projects in Uganda, 2024 to 2025.',s:['feasibility','infra','em','finmodel']},
-    {t:'Consumer-finance credit analytics',u:'/about/',k:'Experience',d:'Credit and risk analytics at a consumer-finance platform in Kampala.',s:['credit','fintech','em']},
+    {t:'Consumer-finance credit analytics',u:'/about/',k:'Experience',d:'Credit and risk analytics for a consumer-finance business.',s:['credit','fintech','em']},
     {t:"NYC Mayor's Office of Operations",u:'/',k:'Now',d:'Data analytics and project management intern since August 2026.',s:['viz','infra']},
-    {t:'Venture Cooperative, Cohort 11',u:'/',k:'Now',d:'Venture fellowship focused on deal sourcing.',s:['vc']},
+    {t:'Venture Cooperative, Cohort 11',u:'/',k:'Now',d:'Venture capital fellowship focused on deal sourcing.',s:['vc']},
     {t:'Kampala Blockchain Summit panel',u:'/about/',k:'On stage',d:'Making the case for microtransactions on mobile money.',s:['fintech','comms','em']},
     {t:'Fordham MSBA, CFA Level II candidate, FMVA',u:'/about/',k:'Credentials',d:'Business analytics master’s (Dec 2026), CFA Program Level II candidate, FMVA.',s:['finmodel','invest','python','sql','ml']},
     {t:'Toolkit',u:'/about/#toolkit',k:'Skills',d:'Financial modeling, DCF, credit, Python, SQL, Power BI, Tableau, machine learning, agentic AI, NLP.',s:['finmodel','valuation','invest','vc','credit','python','sql','viz','predictive','ml','agentic','governance','nlp']}
@@ -110,8 +110,8 @@
       found=ITEMS.filter(function(it){return it.s.some(function(s){return ids.indexOf(s)>-1})});
       var names=ids.map(function(id){return SKILLS[id].label}).join(', ');
       var shown=found.filter(function(it){return it.k!=='Skills'&&it.k!=='Credentials'}).length;
-      var head=shown?'<p class="sx-yes"><b>Yes.</b> '+names+' shows up in '+shown+' place'+(shown>1?'s':'')+' on this site.</p>'
-                   :'<p class="sx-yes"><b>Listed.</b> '+names+' is in his toolkit; ask him for an example.</p>';
+      var head=shown?'<p class="sx-yes"><b>Yes.</b> '+names+(ids.length>1?' show up in ':' shows up in ')+shown+' place'+(shown>1?'s':'')+' on this site.</p>'
+                   :'<p class="sx-yes"><b>Listed.</b> '+names+(ids.length>1?' are':' is')+' in his toolkit; ask him for an example.</p>';
       var rel=related(ids,found);
       body.innerHTML=head+'<div class="sx-list">'+found.map(function(it){return row(it,ids)}).join('')+'</div>'+
         (rel.length?'<div class="sx-group"><span>Related skills</span><div class="sx-chips">'+rel.map(chip).join('')+'</div></div>':'');
