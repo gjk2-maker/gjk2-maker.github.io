@@ -27,7 +27,7 @@
       <li><a href="../research/">Research</a></li>
       <li><a href="../about/">About</a></li>
     </ul></nav>
-    <a class="btn" href="https://calendar.app.google/n6YieH3ii2R3nRpr7" target="_blank" rel="noopener">Book a chat</a>
+    <div class="nav-r"><button type="button" class="sx-btn" data-search="" aria-label="Search skills and projects"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="lbl">Search skills</span><kbd class="kbd-k">Ctrl K</kbd></button><a class="btn" href="https://calendar.app.google/n6YieH3ii2R3nRpr7" target="_blank" rel="noopener">Book a chat</a></div>
   </div>
 </header>
 
@@ -80,25 +80,28 @@
     <div class="wrap">
       <div class="sec-head reveal"><div><span class="num">02</span><h2>Case studies</h2></div><p>Given a problem, find the data and design the analysis.</p></div>
       <div class="cards">
-        <article class="card reveal">
+        <article class="card reveal" id="case-airbnb">
+          <a class="ph chart" href="../photos/case-airbnb-boroughs.jpg" target="_blank" rel="noopener" aria-label="Open the borough complaint chart full size"><img src="../photos/case-airbnb-boroughs.jpg" alt="Bar chart of complaint rates by New York borough: location complaints lead everywhere at about 5 to 6 percent of reviews, highest in Manhattan; cleanliness about 2 percent; value and communication under 1 percent" width="1100" height="494" loading="lazy"></a>
           <div class="in">
             <div class="meta"><span>NLP · Spring 2026</span><span>Team of four</span></div>
             <h3>Can a model tell what guests are complaining about?</h3>
             <p class="out">It ranks complaints well, but rare complaints keep precision low.</p>
-            <p>About 966,000 New York Airbnb reviews joined to their listings, with complaint labels built from guests' own sub-scores. Twelve text models across four complaint types: the best reached an AUC of 0.94–0.98, while F1 stayed between 0.07 and 0.23 because so few reviews complain. Borough and superhost comparisons, then a listing recommender built on complaint patterns.</p>
+            <p>About 966,000 New York Airbnb reviews joined to their listings, with complaint labels built from guests' own sub-scores. Twelve text models across four complaint types (cleanliness, location, value, communication): the best reached an AUC of about 0.98 or higher on every type, while F1 stayed between 0.03 and 0.23 because so few reviews complain. Location complaints lead in every borough. Borough and superhost comparisons, then a listing recommender built on complaint patterns.</p>
             <div class="tags"><span class="tag">NLP</span><span class="tag">Classification</span><span class="tag">Recommender</span></div>
           </div>
         </article>
-        <article class="card reveal" data-d="90">
+        <article class="card reveal" data-d="90" id="case-cars">
+          <a class="ph chart" href="../photos/case-cars-correlation.jpg" target="_blank" rel="noopener" aria-label="Open the correlation matrix full size"><img src="../photos/case-cars-correlation.jpg" alt="Correlation matrix: price correlates with model year (0.39) and against car age (−0.39) and mileage (−0.22), while median household income and population density sit near zero" width="959" height="858" loading="lazy"></a>
           <div class="in">
             <div class="meta"><span>Machine learning · Fall 2025</span><span>Team project</span></div>
             <h3>What really sets the price of a used car?</h3>
-            <p class="out">Adding local income and density lifted R² from 0.50 to 0.84.</p>
-            <p>Vehicle listings enriched with each area's median household income and population density. Newer cars and lower mileage price higher, and location matters too. A gradient-boosted model (XGBoost) explained 84% of price variation, against 50% for a straight-line regression and 82% for a single decision tree.</p>
+            <p class="out">Age and mileage do. Local income and density barely register.</p>
+            <p>Vehicle listings enriched with each area's median household income and population density. Newer, lower-mileage cars price higher, while the local economic features showed almost no link to price, a useful negative result. A gradient-boosted model (XGBoost) explained 84% of price variation, against 50% for a straight-line regression and 82% for a single decision tree.</p>
             <div class="tags"><span class="tag fin">Pricing</span><span class="tag">Machine learning</span></div>
           </div>
         </article>
-        <article class="card reveal" data-d="180">
+        <article class="card reveal" data-d="180" id="case-imdb">
+          <a class="ph chart" href="../photos/case-imdb-confusion.jpg" target="_blank" rel="noopener" aria-label="Open the confusion matrix full size"><img src="../photos/case-imdb-confusion.jpg" alt="Confusion matrix for logistic regression on 800 held-out reviews: 330 negatives and 346 positives classified correctly, 70 false positives and 54 false negatives" width="560" height="455" loading="lazy"></a>
           <div class="in">
             <div class="meta"><span>NLP · Spring 2026</span><span>Solo</span></div>
             <h3>How should text be represented before a model reads it?</h3>
@@ -113,7 +116,7 @@
 
   <section class="band">
     <div class="wrap">
-      <div class="sec-head reveal"><div><span class="num">03</span><h2>In progress</h2></div></div>
+      <div class="sec-head reveal"><div><span class="num" id="progress">03</span><h2>In progress</h2></div></div>
       <div class="cards">
         <article class="card reveal">
           <div class="in">
@@ -137,7 +140,7 @@
 
   <section class="band">
     <div class="wrap">
-      <div class="sec-head reveal"><div><span class="num">04</span><h2>Recognition</h2></div><p>Team results first. The numbers are the ones the teams published.</p></div>
+      <div class="sec-head reveal"><div><span class="num" id="recognition">04</span><h2>Recognition</h2></div><p>Team results first. The numbers are the ones the teams published.</p></div>
       <ul class="list reveal">
         <li><span class="when">Q4 2025</span>
           <span class="what"><strong>Top Gun Investors League, MBA vs. Masters</strong><span>Ran a stock portfolio through a quarter of AI-driven volatility: +7.80% against +1.34% for the S&amp;P 100. <a class="more" href="https://www.linkedin.com/feed/update/urn:li:activity:7416562425879142400/" target="_blank" rel="noopener">Post</a></span></span>
@@ -158,5 +161,6 @@
   <span class="mono">gjk2-maker.github.io</span>
 </div></footer>
 <script src="../assets/site.js"></script>
+<script src="../assets/search.js"></script>
 </body>
 </html>
