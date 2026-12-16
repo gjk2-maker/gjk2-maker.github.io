@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carbon monoxide and life expectancy · Demo · Gyewava Jonathan Kasule</title>
+<meta name="description" content="An interactive test across 38 OECD countries, 2010 to 2020: do countries that emit more carbon monoxide live shorter lives? Short answer: no meaningful link.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Do countries that emit more carbon monoxide live shorter lives?">
+<meta property="og:description" content="OECD data, 38 countries, 2010 to 2020. A weak pattern that disappears when you test it. Interactive demo.">
+<meta property="og:url" content="https://gjk2-maker.github.io/demos/co-life-expectancy/">
+<meta property="og:image" content="https://gjk2-maker.github.io/photos/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2328327F'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='24' font-weight='700' fill='%23F3F2FA' text-anchor='middle'%3EGJK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script data-goatcounter="https://gjk2.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* Layout: question and answer up top, controls in one strip, then the charts and checks. Same palette and type as the home page */
+:root{
+  --paper:#F3F2F7; --surface:#FCFBFE; --ink:#171A3A; --muted:#5D5F7C; --line:#DCDBE8;
+  --navy:#28327F; --navy-soft:#E3E4F4; --ember:#8C6A1C; --ember-soft:#F3EAD3; --wood:#C09E77;
+  --display:"Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --body:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --s1:.75rem; --s2:.875rem; --s3:1rem; --s4:1.2rem; --s5:1.75rem; --s6:clamp(2rem,4vw,2.8rem); --s7:clamp(2.4rem,6vw,4.2rem);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#10112A; --surface:#181A39; --ink:#ECEBF5; --muted:#A2A3C2; --line:#2B2D54;
+  --navy:#9EA7F3; --navy-soft:#232768; --ember:#D6B25E; --ember-soft:#3A3220; --wood:#A88762; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#10112A; --surface:#181A39; --ink:#ECEBF5; --muted:#A2A3C2; --line:#2B2D54;
+  --navy:#9EA7F3; --navy-soft:#232768; --ember:#D6B25E; --ember-soft:#3A3220; --wood:#A88762; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:var(--s3);line-height:1.65;margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.08}
+h1,h2{font-family:var(--display);font-weight:600;letter-spacing:-.01em;font-variant-numeric:lining-nums}
+h2{font-size:var(--s6)}
+h3{font-size:var(--s4);font-weight:600;letter-spacing:-.01em;line-height:1.3}
+p{margin:0;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:var(--s1);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding-block:.7rem}
+.mark{font-family:var(--display);font-weight:700;font-size:1.45rem;text-decoration:none}
+.mark span{color:var(--ember)}
+.back{font-size:var(--s2);color:var(--muted);text-decoration:none}
+.back:hover{color:var(--ink)}
+
+.top{padding-block:clamp(2.5rem,7vw,4.5rem) clamp(1.5rem,4vw,2.5rem);border-bottom:1px solid var(--line)}
+.top h1{font-size:var(--s7);margin-block:.8rem 1rem;max-width:20ch}
+.answer{font-size:1.12rem;color:var(--muted)}
+.answer strong{color:var(--ink)}
+
+section{padding-block:clamp(2rem,5vw,3rem);border-bottom:1px solid var(--line)}
+.controls{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:end;margin-bottom:var(--s4)}
+.ctl{display:flex;flex-direction:column;gap:.35rem}
+.ctl > span{font-family:var(--mono);font-size:var(--s1);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{font:500 var(--s2)/1 var(--body);border:0;background:transparent;color:var(--muted);padding:.55rem .85rem;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+select{font:500 var(--s2)/1 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.6rem 2rem .6rem .9rem;appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+label.check{display:inline-flex;align-items:center;gap:.5rem;font-size:var(--s2);padding:.55rem .9rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer}
+label.check input{accent-color:var(--ember);width:1rem;height:1rem;margin:0}
+
+.verdict{border-left:3px solid var(--ember);background:var(--surface);padding:var(--s3) var(--s4);border-radius:0 10px 10px 0;margin-bottom:var(--s4)}
+.verdict p + p{margin-top:.5rem;color:var(--muted);font-size:.95rem}
+.charts{display:grid;grid-template-columns:1.25fr 1fr;gap:var(--s4)}
+@media (max-width:820px){.charts{grid-template-columns:1fr}}
+figure{margin:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:var(--s3) var(--s3) var(--s2)}
+figcaption{font-size:var(--s2);font-weight:600;margin-bottom:.4rem}
+.legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:var(--s1);font-family:var(--mono);color:var(--muted);margin-top:.3rem}
+.legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.35rem;vertical-align:-.05rem}
+.legend i.sq{border-radius:2px}
+.legend i.ln{height:2px;border-radius:0;width:1rem;vertical-align:.2rem}
+svg{display:block;width:100%;height:auto;font-family:var(--mono);font-size:11px}
+svg .ax{stroke:var(--line)}
+svg text{fill:var(--muted)}
+svg .lab{font-family:var(--body);font-size:11.5px}
+.dot{fill:var(--navy);fill-opacity:.55}
+.dot.us{fill:var(--ember);fill-opacity:.85}
+.fit{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:6 5;fill:none}
+.bar{fill:var(--wood);fill-opacity:.55}
+.lifeline{stroke:var(--navy);stroke-width:2.6;fill:none}
+.lifedot{fill:var(--navy)}
+.coline{stroke:var(--wood);stroke-width:2.6;fill:none}
+.codot{fill:var(--wood)}
+
+table{width:100%;border-collapse:collapse;font-size:var(--s2);background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:.65rem .8rem;border-bottom:1px solid var(--line)}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td:first-child{font-family:var(--body)}
+thead th{font-family:var(--mono);font-size:var(--s1);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+.tbl{overflow-x:auto}
+.sub{color:var(--muted);margin-block:.5rem var(--s4)}
+
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s5)}
+.notes h3{margin-bottom:.5rem}
+.notes ul{margin:0;padding-left:1.1rem;color:var(--muted);font-size:.95rem}
+.notes li + li{margin-top:.35rem}
+footer{padding-block:var(--s5);color:var(--muted);font-size:var(--s2)}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="mark" href="../../">GJK<span>.</span></a>
+  <a class="back" href="../../work/">← All work</a>
+</div></header>
+
+<main>
+  <div class="top"><div class="wrap">
+    <div class="eyebrow">Demo · Visual analytics · OECD 2010–2020</div>
+    <h1>Do countries that emit more carbon monoxide live shorter lives?</h1>
+    <p class="answer"><strong>Short answer: no meaningful link.</strong> Across 38 OECD countries and 404 country-years, a weak negative pattern shows up. It comes from one country, and it disappears under every check below. Change the settings and test it yourself.</p>
+  </div></div>
+
+  <section><div class="wrap">
+    <div class="controls">
+      <div class="ctl"><span>Units</span>
+        <div class="seg" role="group" aria-label="Units">
+          <button type="button" data-u="norm" aria-pressed="true">Normalized 0–1</button>
+          <button type="button" data-u="orig" aria-pressed="false">Original units</button>
+        </div></div>
+      <div class="ctl"><span>Year</span>
+        <select id="year" aria-label="Year"></select></div>
+      <div class="ctl"><span>Outlier</span>
+        <label class="check"><input type="checkbox" id="nous"> Exclude the United States</label></div>
+    </div>
+
+    <div class="verdict" aria-live="polite"><p id="verdict"></p><p id="usnote"></p></div>
+
+    <div class="charts">
+      <figure>
+        <figcaption>Each dot is one country in one year</figcaption>
+        <svg id="scatter" viewBox="0 0 560 380" role="img" aria-label="Scatter plot of CO emissions against life expectancy with a best-fit line"></svg>
+        <div class="legend"><span><i style="background:var(--navy);opacity:.6"></i>Other OECD countries</span><span id="lg-us"><i style="background:var(--ember)"></i>United States</span><span><i class="ln" style="background:var(--ink)"></i>Best-fit line</span></div>
+      </figure>
+      <figure>
+        <figcaption>Both moved over the decade, in separate trends</figcaption>
+        <svg id="trend" viewBox="0 0 460 380" role="img" aria-label="Total CO emissions by year as bars, with average life expectancy as a line"></svg>
+        <div class="legend"><span><i class="sq" style="background:var(--wood);opacity:.7"></i>Total CO, thousand tonnes</span><span><i class="ln" style="background:var(--navy)"></i>Average life expectancy, years</span></div>
+      </figure>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>Does the pattern survive checks?</h2>
+    <p class="sub">A real link should hold up under each of these. It doesn't.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Test</th><th>Correlation (r)</th><th>p-value</th><th>Share explained (R²)</th></tr></thead>
+      <tbody id="checks"></tbody>
+    </table></div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>One country at a time</h2>
+    <p class="sub">Emissions fell in most countries while life expectancy rose, two separate trends rather than cause and effect.</p>
+    <div class="controls"><div class="ctl"><span>Country</span><select id="country" aria-label="Country"></select></div></div>
+    <figure>
+      <figcaption id="ctitle"></figcaption>
+      <svg id="cchart" viewBox="0 0 900 320" role="img" aria-label="One country's CO emissions and life expectancy over time"></svg>
+      <div class="legend"><span><i class="ln" style="background:var(--wood)"></i>CO, thousand tonnes</span><span><i class="ln" style="background:var(--navy)"></i>Life expectancy, years</span></div>
+    </figure>
+  </div></section>
+
+  <section><div class="wrap notes">
+    <div>
+      <h3>Data</h3>
+      <ul>
+        <li>OECD <em>Air Emissions: Air Pollutants Inventories</em> (2024): total man-made CO emissions, thousand tonnes.</li>
+        <li>OECD <em>Health Status: Life Expectancy</em> (2024): life expectancy at birth, both sexes.</li>
+        <li>Merged on country and year (418 rows); 14 rows without CO values (Colombia, Costa Rica, Mexico) removed, leaving 404. OECD data, CC BY 4.0.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Method</h3>
+      <ul>
+        <li>Straight-line fit of life expectancy on emissions (ordinary least squares).</li>
+        <li>Pearson correlation, plus a Spearman rank check that ignores outliers.</li>
+        <li>The same tests without the United States, year by year, and within each country after removing its average.</li>
+        <li>All statistics are computed live in your browser from the data.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Limits</h3>
+      <ul>
+        <li>Correlation, not causation, and only two variables: income, healthcare spending, smoking and diet are left out.</li>
+        <li>National totals measure economic size more than the air people breathe; per-person emissions or measured concentrations would be better.</li>
+        <li>The 2020 COVID-19 dip affects the last year, and ten years may be too short for slow health effects.</li>
+      </ul>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">Built from coursework in Artificial Intelligence at Fordham Gabelli, Fall 2026. The analysis pipeline was written with an AI assistant and checked against the report's results. <a href="../../">Gyewava Jonathan Kasule</a></div></footer>
+
+<script>
+(function(){
+  var RAW = [["Australia",2010,81.7,2993.295],["Australia",2011,81.9,2941.109],["Australia",2012,82.0,2906.492],["Australia",2013,82.1,2881.962],["Australia",2014,82.3,2772.655],["Australia",2015,82.4,2721.308],["Australia",2016,82.4,2650.832],["Australia",2017,82.5,2798.241],["Australia",2018,82.7,2568.148],["Australia",2019,82.9,2398.683],["Australia",2020,83.2,2292.389],["Austria",2010,80.7,577.47],["Austria",2011,81.1,560.347],["Austria",2012,81.1,559.921],["Austria",2013,81.3,563.661],["Austria",2014,81.6,528.493],["Austria",2015,81.3,539.164],["Austria",2016,81.8,534.429],["Austria",2017,81.7,524.612],["Austria",2018,81.8,483.022],["Austria",2019,82.0,495.711],["Austria",2020,81.3,471.91],["Belgium",2010,80.3,494.512],["Belgium",2011,80.7,397.42],["Belgium",2012,80.5,340.953],["Belgium",2013,80.7,511.866],["Belgium",2014,81.4,317.77],["Belgium",2015,81.1,366.447],["Belgium",2016,81.5,348.31],["Belgium",2017,81.6,280.422],["Belgium",2018,81.7,322.784],["Belgium",2019,82.1,353.032],["Belgium",2020,80.8,260.73],["Canada",2010,81.4,6728.822],["Canada",2011,81.6,6301.765],["Canada",2012,81.8,5991.859],["Canada",2013,81.8,5884.729],["Canada",2014,81.9,5562.695],["Canada",2015,81.9,5337.362],["Canada",2016,82.0,5342.52],["Canada",2017,81.9,5228.245],["Canada",2018,81.9,5091.999],["Canada",2019,82.3,4961.17],["Canada",2020,81.7,4504.451],["Chile",2010,78.7,4910.676],["Chile",2011,79.0,4935.643],["Chile",2012,79.2,4831.531],["Chile",2013,79.4,4780.09],["Chile",2014,79.6,3538.483],["Chile",2015,79.8,2154.992],["Chile",2016,80.0,2419.212],["Chile",2017,80.2,2460.211],["Chile",2018,80.4,2140.698],["Chile",2019,80.6,2122.648],["Chile",2020,80.8,2848.378],["Colombia",2010,74.3,1790.256],["Colombia",2011,74.5,1796.69],["Colombia",2012,74.7,1803.178],["Colombia",2013,75.0,1786.468],["Colombia",2014,75.2,1806.263],["Colombia",2015,75.4,1775.668],["Colombia",2016,75.7,1787.178],["Colombia",2017,75.9,1775.482],["Colombia",2018,76.5,1806.238],["Colombia",2019,76.6,null],["Colombia",2020,76.7,null],["Costa Rica",2010,79.1,390.929],["Costa Rica",2011,79.1,355.256],["Costa Rica",2012,79.4,483.727],["Costa Rica",2013,79.6,558.168],["Costa Rica",2014,79.7,406.229],["Costa Rica",2015,79.9,534.756],["Costa Rica",2016,80.0,563.334],["Costa Rica",2017,80.2,474.884],["Costa Rica",2018,80.3,null],["Costa Rica",2019,80.5,null],["Costa Rica",2020,80.6,null],["Czechia",2010,77.7,1264.075],["Czechia",2011,78.0,1250.761],["Czechia",2012,78.1,1223.473],["Czechia",2013,78.3,1254.504],["Czechia",2014,78.9,1182.29],["Czechia",2015,78.7,1187.922],["Czechia",2016,79.1,1174.302],["Czechia",2017,79.1,1162.458],["Czechia",2018,79.1,1132.594],["Czechia",2019,79.3,1068.016],["Czechia",2020,78.2,1078.083],["Denmark",2010,79.3,357.414],["Denmark",2011,79.9,318.237],["Denmark",2012,80.2,300.77],["Denmark",2013,80.4,287.622],["Denmark",2014,80.7,263.986],["Denmark",2015,80.8,267.522],["Denmark",2016,80.9,256.918],["Denmark",2017,81.1,244.873],["Denmark",2018,81.0,226.935],["Denmark",2019,81.5,209.795],["Denmark",2020,81.6,194.386],["Estonia",2010,76.0,149.753],["Estonia",2011,76.6,129.129],["Estonia",2012,76.7,136.643],["Estonia",2013,77.5,128.067],["Estonia",2014,77.4,121.593],["Estonia",2015,78.0,113.743],["Estonia",2016,78.0,118.403],["Estonia",2017,78.4,129.182],["Estonia",2018,78.5,125.116],["Estonia",2019,79.0,122.555],["Estonia",2020,78.9,119.183],["Finland",2010,80.2,434.234],["Finland",2011,80.6,393.223],["Finland",2012,80.7,391.745],["Finland",2013,81.1,377.216],["Finland",2014,81.3,372.669],["Finland",2015,81.6,356.166],["Finland",2016,81.5,364.268],["Finland",2017,81.7,354.768],["Finland",2018,81.8,347.209],["Finland",2019,82.1,339.249],["Finland",2020,82.0,313.326],["France",2010,81.8,4766.785],["France",2011,82.3,3921.625],["France",2012,82.1,3666.89],["France",2013,82.4,3732.612],["France",2014,82.9,3138.719],["France",2015,82.4,3125.976],["France",2016,82.7,3181.237],["France",2017,82.7,3098.679],["France",2018,82.8,2942.089],["France",2019,83.0,2876.788],["France",2020,82.3,2453.455],["Germany",2010,80.5,3582.511],["Germany",2011,80.6,3453.404],["Germany",2012,80.7,3354.245],["Germany",2013,80.6,3338.354],["Germany",2014,81.2,3124.152],["Germany",2015,80.7,3165.533],["Germany",2016,81.0,3035.985],["Germany",2017,81.1,3015.349],["Germany",2018,81.0,2910.681],["Germany",2019,81.3,2822.201],["Germany",2020,81.1,2465.998],["Greece",2010,80.6,608.974],["Greece",2011,80.8,590.243],["Greece",2012,80.7,634.213],["Greece",2013,81.4,544.69],["Greece",2014,81.5,547.805],["Greece",2015,81.1,521.128],["Greece",2016,81.5,470.563],["Greece",2017,81.4,481.702],["Greece",2018,81.9,463.513],["Greece",2019,81.7,459.339],["Greece",2020,81.4,426.293],["Hungary",2010,74.7,546.033],["Hungary",2011,75.1,556.614],["Hungary",2012,75.3,572.356],["Hungary",2013,75.8,554.84],["Hungary",2014,76.0,474.871],["Hungary",2015,75.7,459.941],["Hungary",2016,76.2,444.716],["Hungary",2017,76.0,433.292],["Hungary",2018,76.2,371.157],["Hungary",2019,76.5,352.178],["Hungary",2020,75.7,334.168],["Iceland",2010,81.9,116.554],["Iceland",2011,82.4,113.736],["Iceland",2012,83.0,114.668],["Iceland",2013,82.1,116.034],["Iceland",2014,82.9,115.041],["Iceland",2015,82.5,117.874],["Iceland",2016,82.2,116.916],["Iceland",2017,82.6,120.467],["Iceland",2018,82.9,120.08],["Iceland",2019,83.2,115.417],["Iceland",2020,83.1,108.489],["Ireland",2010,80.8,225.298],["Ireland",2011,80.9,206.325],["Ireland",2012,80.9,198.891],["Ireland",2013,81.0,197.243],["Ireland",2014,81.4,182.823],["Ireland",2015,81.5,182.75],["Ireland",2016,81.7,178.078],["Ireland",2017,82.2,150.399],["Ireland",2018,82.2,144.639],["Ireland",2019,82.8,124.251],["Ireland",2020,82.6,120.091],["Israel",2010,81.7,185.55],["Israel",2011,81.8,167.698],["Israel",2012,81.8,142.924],["Israel",2013,82.1,137.566],["Israel",2014,82.2,134.887],["Israel",2015,82.2,135.978],["Israel",2016,82.5,135.071],["Israel",2017,82.7,137.367],["Israel",2018,82.9,137.073],["Israel",2019,82.9,139.249],["Israel",2020,82.7,117.963],["Italy",2010,82.2,3072.985],["Italy",2011,82.4,2429.692],["Italy",2012,82.4,2692.215],["Italy",2013,82.9,2498.521],["Italy",2014,83.2,2267.56],["Italy",2015,82.7,2279.282],["Italy",2016,83.4,2188.07],["Italy",2017,83.1,2245.38],["Italy",2018,83.4,2032.193],["Italy",2019,83.6,2039.119],["Italy",2020,82.3,1859.255],["Japan",2010,82.9,3295.911],["Japan",2011,82.7,2726.44],["Japan",2012,83.2,2806.612],["Japan",2013,83.4,2721.862],["Japan",2014,83.7,2621.556],["Japan",2015,83.9,2720.124],["Japan",2016,84.1,3206.156],["Japan",2017,84.2,3343.786],["Japan",2018,84.3,3242.349],["Japan",2019,84.4,3177.225],["Japan",2020,84.6,2799.31],["Korea",2010,80.2,759.624],["Korea",2011,80.6,710.284],["Korea",2012,80.9,697.054],["Korea",2013,81.4,689.817],["Korea",2014,81.8,587.995],["Korea",2015,82.1,714.939],["Korea",2016,82.4,763.153],["Korea",2017,82.7,757.307],["Korea",2018,82.7,725.51],["Korea",2019,83.3,674.015],["Korea",2020,83.5,632.187],["Latvia",2010,73.1,153.475],["Latvia",2011,73.9,155.541],["Latvia",2012,74.1,155.656],["Latvia",2013,74.3,137.331],["Latvia",2014,74.5,130.084],["Latvia",2015,74.8,107.127],["Latvia",2016,74.9,104.899],["Latvia",2017,74.9,112.253],["Latvia",2018,75.1,115.842],["Latvia",2019,75.7,111.676],["Latvia",2020,75.5,98.524],["Lithuania",2010,73.3,157.653],["Lithuania",2011,73.7,150.828],["Lithuania",2012,74.1,145.516],["Lithuania",2013,74.1,136.308],["Lithuania",2014,74.7,127.777],["Lithuania",2015,74.6,121.271],["Lithuania",2016,74.9,120.35],["Lithuania",2017,75.8,118.285],["Lithuania",2018,76.0,119.345],["Lithuania",2019,76.5,111.737],["Lithuania",2020,75.1,106.247],["Luxembourg",2010,80.8,29.077],["Luxembourg",2011,81.1,27.088],["Luxembourg",2012,81.5,27.89],["Luxembourg",2013,81.9,27.331],["Luxembourg",2014,82.3,25.821],["Luxembourg",2015,82.4,21.838],["Luxembourg",2016,82.7,22.454],["Luxembourg",2017,82.1,22.613],["Luxembourg",2018,82.3,20.14],["Luxembourg",2019,82.7,20.794],["Luxembourg",2020,82.2,14.741],["Mexico",2010,74.3,null],["Mexico",2011,74.8,null],["Mexico",2012,74.9,null],["Mexico",2013,75.2,null],["Mexico",2014,75.1,null],["Mexico",2015,75.1,null],["Mexico",2016,74.8,8243.0],["Mexico",2017,74.8,null],["Mexico",2018,74.9,8359.346],["Mexico",2019,74.8,null],["Mexico",2020,68.9,null],["Netherlands",2010,81.0,647.828],["Netherlands",2011,81.3,603.419],["Netherlands",2012,81.2,575.31],["Netherlands",2013,81.4,547.974],["Netherlands",2014,81.8,511.72],["Netherlands",2015,81.6,514.029],["Netherlands",2016,81.7,506.913],["Netherlands",2017,81.8,494.096],["Netherlands",2018,81.9,494.88],["Netherlands",2019,82.2,478.093],["Netherlands",2020,81.4,419.647],["New Zealand",2010,80.8,717.175],["New Zealand",2011,81.0,704.857],["New Zealand",2012,81.2,697.659],["New Zealand",2013,81.4,696.177],["New Zealand",2014,81.4,692.83],["New Zealand",2015,81.5,701.146],["New Zealand",2016,81.6,714.983],["New Zealand",2017,81.7,726.242],["New Zealand",2018,81.7,717.392],["New Zealand",2019,82.1,721.498],["New Zealand",2020,82.3,657.334],["Norway",2010,81.2,468.295],["Norway",2011,81.4,443.307],["Norway",2012,81.5,439.342],["Norway",2013,81.8,413.526],["Norway",2014,82.2,395.47],["Norway",2015,82.4,402.918],["Norway",2016,82.5,400.679],["Norway",2017,82.7,406.563],["Norway",2018,82.8,408.172],["Norway",2019,83.0,399.854],["Norway",2020,83.3,405.548],["Poland",2010,76.4,3393.57],["Poland",2011,76.8,3082.895],["Poland",2012,76.9,3103.622],["Poland",2013,77.1,2992.584],["Poland",2014,77.8,2735.535],["Poland",2015,77.5,2675.982],["Poland",2016,78.0,2781.012],["Poland",2017,77.8,2731.703],["Poland",2018,77.7,3077.906],["Poland",2019,78.0,2691.785],["Poland",2020,76.4,2558.209],["Portugal",2010,80.1,354.325],["Portugal",2011,80.7,328.436],["Portugal",2012,80.6,313.458],["Portugal",2013,80.9,294.84],["Portugal",2014,81.3,279.062],["Portugal",2015,81.3,283.548],["Portugal",2016,81.3,269.987],["Portugal",2017,81.6,268.201],["Portugal",2018,81.5,250.163],["Portugal",2019,81.9,258.56],["Portugal",2020,81.1,228.985],["Slovak Republic",2010,75.6,462.049],["Slovak Republic",2011,76.1,429.007],["Slovak Republic",2012,76.3,434.762],["Slovak Republic",2013,76.6,394.77],["Slovak Republic",2014,77.0,330.336],["Slovak Republic",2015,76.7,373.148],["Slovak Republic",2016,77.3,378.538],["Slovak Republic",2017,77.3,379.036],["Slovak Republic",2018,77.4,320.208],["Slovak Republic",2019,77.8,287.535],["Slovak Republic",2020,77.0,279.159],["Slovenia",2010,79.8,142.555],["Slovenia",2011,80.1,139.394],["Slovenia",2012,80.3,133.3],["Slovenia",2013,80.5,132.79],["Slovenia",2014,81.2,113.68],["Slovenia",2015,80.9,121.174],["Slovenia",2016,81.2,120.254],["Slovenia",2017,81.2,114.966],["Slovenia",2018,81.5,100.091],["Slovenia",2019,81.6,96.038],["Slovenia",2020,80.6,88.567],["Spain",2010,82.4,1857.425],["Spain",2011,82.6,1841.994],["Spain",2012,82.5,1538.795],["Spain",2013,83.2,1850.74],["Spain",2014,83.3,1592.201],["Spain",2015,83.0,1731.839],["Spain",2016,83.5,1595.106],["Spain",2017,83.4,1590.202],["Spain",2018,83.5,1794.551],["Spain",2019,84.0,1507.707],["Spain",2020,82.4,1488.237],["Sweden",2010,81.6,405.554],["Sweden",2011,81.9,386.873],["Sweden",2012,81.8,361.324],["Sweden",2013,82.0,355.058],["Sweden",2014,82.3,344.849],["Sweden",2015,82.2,332.611],["Sweden",2016,82.4,335.562],["Sweden",2017,82.5,328.894],["Sweden",2018,82.6,308.857],["Sweden",2019,83.2,302.322],["Sweden",2020,82.4,286.841],["Switzerland",2010,82.7,252.051],["Switzerland",2011,82.8,228.185],["Switzerland",2012,82.8,221.052],["Switzerland",2013,82.9,213.159],["Switzerland",2014,83.3,192.107],["Switzerland",2015,83.0,183.575],["Switzerland",2016,83.7,184.148],["Switzerland",2017,83.7,177.552],["Switzerland",2018,83.8,168.551],["Switzerland",2019,84.0,167.882],["Switzerland",2020,83.1,152.138],["T\u00fcrkiye",2010,74.3,3398.883],["T\u00fcrkiye",2011,74.6,2935.41],["T\u00fcrkiye",2012,74.6,2801.81],["T\u00fcrkiye",2013,78.0,2431.144],["T\u00fcrkiye",2014,78.0,2365.708],["T\u00fcrkiye",2015,78.0,2367.732],["T\u00fcrkiye",2016,78.0,2342.093],["T\u00fcrkiye",2017,78.1,2169.089],["T\u00fcrkiye",2018,78.3,1653.229],["T\u00fcrkiye",2019,78.6,1760.082],["T\u00fcrkiye",2020,77.7,1919.124],["United Kingdom",2010,80.4,2053.941],["United Kingdom",2011,80.7,1907.688],["United Kingdom",2012,80.8,1893.745],["United Kingdom",2013,80.8,1850.694],["United Kingdom",2014,81.1,1771.125],["United Kingdom",2015,80.8,1691.899],["United Kingdom",2016,81.0,1517.905],["United Kingdom",2017,81.1,1519.347],["United Kingdom",2018,81.0,1509.506],["United Kingdom",2019,81.3,1407.165],["United Kingdom",2020,80.3,1278.279],["United States",2010,78.7,53161.067],["United States",2011,78.7,51653.166],["United States",2012,78.8,48269.767],["United States",2013,78.8,47536.494],["United States",2014,78.9,45940.118],["United States",2015,78.7,43132.876],["United States",2016,78.7,40682.803],["United States",2017,78.6,43248.658],["United States",2018,78.7,43476.162],["United States",2019,78.8,41504.746],["United States",2020,77.0,38844.04]];
+  var US = 'United States';
+
+  // min-max normalization over all merged rows, then drop rows with missing values (as in the original analysis)
+  function mm(i){ var v = RAW.map(function(r){return r[i]}).filter(function(x){return x!==null});
+    var lo = Math.min.apply(null,v), hi = Math.max.apply(null,v); return function(x){return (x-lo)/(hi-lo)} }
+  var nCo = mm(3), nLe = mm(2);
+  var D = RAW.filter(function(r){return r[2]!==null && r[3]!==null}).map(function(r){
+    return {c:r[0], y:r[1], le:r[2], co:r[3], xn:nCo(r[3]), yn:nLe(r[2])} });
+  var YEARS = Array.from(new Set(D.map(function(d){return d.y}))).sort();
+  var COUNTRIES = Array.from(new Set(D.map(function(d){return d.c}))).sort();
+
+  // statistics
+  function lgamma(x){ var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];
+    var y=x, t=x+5.5; t-=(x+.5)*Math.log(t); var s=1.000000000190015; for(var j=0;j<6;j++) s+=c[j]/++y; return -t+Math.log(2.5066282746310005*s/x) }
+  function betacf(a,b,x){ var m,m2,aa,c=1,d=1-(a+b)*x/(a+1),del,h; if(Math.abs(d)<1e-30)d=1e-30; d=1/d; h=d;
+    for(m=1;m<=300;m++){ m2=2*m; aa=m*(b-m)*x/((a-1+m2)*(a+m2)); d=1+aa*d; if(Math.abs(d)<1e-30)d=1e-30; c=1+aa/c; if(Math.abs(c)<1e-30)c=1e-30; d=1/d; h*=d*c;
+      aa=-(a+m)*(a+b+m)*x/((a+m2)*(a+1+m2)); d=1+aa*d; if(Math.abs(d)<1e-30)d=1e-30; c=1+aa/c; if(Math.abs(c)<1e-30)c=1e-30; d=1/d; del=d*c; h*=del;
+      if(Math.abs(del-1)<3e-12) break } return h }
+  function ibeta(a,b,x){ if(x<=0) return 0; if(x>=1) return 1;
+    var bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+    return x<(a+1)/(a+b+2) ? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b }
+  function pOfR(r,n){ var df=n-2; if(Math.abs(r)>=1) return 0; var t2=r*r*df/(1-r*r); return ibeta(df/2,.5,df/(df+t2)) }
+  function pearson(xs,ys){ var n=xs.length, mx=0, my=0, i; for(i=0;i<n;i++){mx+=xs[i];my+=ys[i]} mx/=n; my/=n;
+    var sxy=0,sxx=0,syy=0; for(i=0;i<n;i++){var dx=xs[i]-mx, dy=ys[i]-my; sxy+=dx*dy; sxx+=dx*dx; syy+=dy*dy}
+    var r=sxy/Math.sqrt(sxx*syy), slope=sxy/sxx; return {n:n, r:r, r2:r*r, p:pOfR(r,n), slope:slope, intercept:my-slope*mx} }
+  function ranks(v){ var idx=v.map(function(x,i){return [x,i]}).sort(function(a,b){return a[0]-b[0]}), out=new Array(v.length), i=0;
+    while(i<idx.length){ var j=i; while(j+1<idx.length && idx[j+1][0]===idx[i][0]) j++; for(var k=i;k<=j;k++) out[idx[k][1]]=(i+j)/2+1; i=j+1 } return out }
+  function fit(rows,x,y){ return pearson(rows.map(function(d){return d[x]}), rows.map(function(d){return d[y]})) }
+  function spearman(rows,x,y){ return pearson(ranks(rows.map(function(d){return d[x]})), ranks(rows.map(function(d){return d[y]}))) }
+  function within(rows){ var m={}; rows.forEach(function(d){ var a=m[d.c]||(m[d.c]={co:0,le:0,n:0}); a.co+=d.co; a.le+=d.le; a.n++ });
+    return pearson(rows.map(function(d){return d.co-m[d.c].co/m[d.c].n}), rows.map(function(d){return d.le-m[d.c].le/m[d.c].n})) }
+
+  function f3(v){ return (v<0?'−':'')+Math.abs(v).toFixed(3) }
+  function pct(v,dp){ return (v*100).toFixed(dp===undefined?1:dp)+'%' }
+  function strength(r){ var a=Math.abs(r); return a<.1?'no':a<.2?'a very weak':a<.4?'a weak':a<.6?'a moderate':'a strong' }
+
+  // svg helpers
+  var NS='http://www.w3.org/2000/svg';
+  function el(svg,tag,attrs,text){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(text!==undefined) e.textContent=text; svg.appendChild(e); return e }
+  function ticks(lo,hi,n){ var step=Math.pow(10,Math.floor(Math.log10((hi-lo)/n))), err=(hi-lo)/n/step;
+    step*= err>=7.5?10: err>=3.5?5: err>=1.5?2:1; var out=[]; for(var v=Math.ceil(lo/step)*step; v<=hi+1e-9; v+=step) out.push(+v.toFixed(10)); return out }
+  function fmt(v){ return Math.abs(v)>=1000 ? (v/1000).toLocaleString('en-US',{maximumFractionDigits:1})+'k' : (Math.round(v*100)/100).toString() }
+
+  var units='norm';
+  var yearSel=document.getElementById('year'), nous=document.getElementById('nous');
+  yearSel.innerHTML='<option value="all">All years (pooled)</option>'+YEARS.map(function(y){return '<option>'+y+'</option>'}).join('');
+
+  function drawScatter(rows,s,x,y){
+    var svg=document.getElementById('scatter'); svg.innerHTML='';
+    var W=560,H=380,L=56,R=14,T=12,B=46;
+    var xs=rows.map(function(d){return d[x]}), ys=rows.map(function(d){return d[y]});
+    var x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs), y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys);
+    var px=(x1-x0)*.04||1, py=(y1-y0)*.06||1; x0-=px; x1+=px; y0-=py; y1+=py;
+    function sx(v){return L+(v-x0)/(x1-x0)*(W-L-R)} function sy(v){return H-B-(v-y0)/(y1-y0)*(H-T-B)}
+    ticks(y0,y1,5).forEach(function(t){ el(svg,'line',{class:'ax',x1:L,x2:W-R,y1:sy(t),y2:sy(t)}); el(svg,'text',{x:L-8,y:sy(t)+4,'text-anchor':'end'},fmt(t)) });
+    ticks(x0,x1,5).forEach(function(t){ el(svg,'text',{x:sx(t),y:H-B+18,'text-anchor':'middle'},fmt(t)) });
+    el(svg,'text',{class:'lab',x:L+(W-L-R)/2,y:H-6,'text-anchor':'middle'}, units==='norm'?'CO emissions (normalized)':'CO emissions (thousand tonnes)');
+    el(svg,'text',{class:'lab',x:-(T+(H-T-B)/2),y:14,'text-anchor':'middle',transform:'rotate(-90)'}, units==='norm'?'Life expectancy (normalized)':'Life expectancy (years)');
+    rows.slice().sort(function(a,b){return (a.c===US)-(b.c===US)}).forEach(function(d){
+      var c=el(svg,'circle',{class:'dot'+(d.c===US?' us':''),cx:sx(d[x]).toFixed(1),cy:sy(d[y]).toFixed(1),r:4.2});
+      el(c,'title',{},d.c+' '+d.y+' · CO '+d.co.toLocaleString('en-US',{maximumFractionDigits:0})+' kt · life expectancy '+d.le+' yrs') });
+    var a=Math.min.apply(null,xs), b=Math.max.apply(null,xs);
+    el(svg,'line',{class:'fit',x1:sx(a),x2:sx(b),y1:sy(s.intercept+s.slope*a),y2:sy(s.intercept+s.slope*b)});
+  }
+
+  function drawTrend(rows){
+    var svg=document.getElementById('trend'); svg.innerHTML='';
+    var W=460,H=380,L=52,R=44,T=12,B=46;
+    var by=YEARS.map(function(yr){ var r=rows.filter(function(d){return d.y===yr}); return {y:yr, co:r.reduce(function(s,d){return s+d.co},0), le:r.reduce(function(s,d){return s+d.le},0)/(r.length||1), n:r.length} }).filter(function(d){return d.n});
+    var cmax=Math.max.apply(null,by.map(function(d){return d.co}))*1.1;
+    var les=by.map(function(d){return d.le}), l0=Math.min.apply(null,les)-.6, l1=Math.max.apply(null,les)+.6;
+    var bw=(W-L-R)/by.length;
+    function sx(i){return L+bw*i+bw/2} function sc(v){return H-B-v/cmax*(H-T-B)} function sl(v){return H-B-(v-l0)/(l1-l0)*(H-T-B)}
+    ticks(0,cmax,5).forEach(function(t){ el(svg,'line',{class:'ax',x1:L,x2:W-R,y1:sc(t),y2:sc(t)}); el(svg,'text',{x:L-8,y:sc(t)+4,'text-anchor':'end'},fmt(t)) });
+    ticks(l0,l1,5).forEach(function(t){ el(svg,'text',{x:W-R+8,y:sl(t)+4},fmt(t)) });
+    by.forEach(function(d,i){ var r=el(svg,'rect',{class:'bar',x:sx(i)-bw*.34,width:bw*.68,y:sc(d.co),height:H-B-sc(d.co),rx:2});
+      el(r,'title',{},d.y+' · total CO '+Math.round(d.co).toLocaleString('en-US')+' kt · average life expectancy '+d.le.toFixed(1)+' yrs');
+      if(by.length<=11) el(svg,'text',{x:sx(i),y:H-B+18,'text-anchor':'middle'},"'"+String(d.y).slice(2)) });
+    el(svg,'path',{class:'lifeline',d:by.map(function(d,i){return (i?'L':'M')+sx(i).toFixed(1)+' '+sl(d.le).toFixed(1)}).join('')});
+    by.forEach(function(d,i){ el(svg,'circle',{class:'lifedot',cx:sx(i),cy:sl(d.le),r:3.6}) });
+    el(svg,'text',{class:'lab',x:L+(W-L-R)/2,y:H-6,'text-anchor':'middle'},'Year');
+  }
+
+  function update(){
+    var yr=yearSel.value, ex=nous.checked;
+    var rows=D.filter(function(d){return (yr==='all'||d.y===+yr) && (!ex||d.c!==US)});
+    var x=units==='norm'?'xn':'co', y=units==='norm'?'yn':'le';
+    var s=fit(rows,x,y);
+    var dir=Math.abs(s.r)<.1?'':s.r<0?'negative ':'positive ';
+    var label=(yr==='all'?'All years':yr)+(ex?', without the United States':'');
+    document.getElementById('verdict').innerHTML='<strong>'+label+':</strong> '+strength(s.r)+' '+dir+'relationship (r = '+f3(s.r)+'), '+
+      (s.p<.05?'statistically significant':'not statistically significant')+' (p = '+s.p.toFixed(3)+'). Emissions explain <strong>'+pct(s.r2)+'</strong> of the differences in life expectancy, leaving '+pct(1-s.r2,0)+' to other factors.';
+    var shares=YEARS.map(function(yy){ var t=0,u=0; D.forEach(function(d){ if(d.y===yy){ t+=d.co; if(d.c===US) u+=d.co } }); return u/t });
+    var un=document.getElementById('usnote'); un.hidden=ex;
+    un.textContent='The United States produced '+pct(Math.min.apply(null,shares),0)+'–'+pct(Math.max.apply(null,shares),0)+' of OECD CO emissions in every year, so it pulls the line on its own. Tick “Exclude the United States” to see what happens.';
+    document.getElementById('lg-us').hidden=ex;
+    drawScatter(rows,s,x,y); drawTrend(rows);
+  }
+
+  function checks(){
+    var pooled=fit(D,'xn','yn'), sp=spearman(D,'xn','yn'), no=fit(D.filter(function(d){return d.c!==US}),'xn','yn');
+    var per=YEARS.map(function(yy){return fit(D.filter(function(d){return d.y===yy}),'xn','yn')}), w=within(D);
+    var rows=[
+      ['All countries, all years (Pearson)', f3(pooled.r), pooled.p.toFixed(3), pct(pooled.r2)],
+      ['Rank-based check (Spearman)', f3(sp.r), sp.p.toFixed(3), '–'],
+      ['Without the United States', f3(no.r), no.p.toFixed(3), pct(no.r2)],
+      ['Year by year (strongest year)', f3(Math.min.apply(null,per.map(function(s){return s.r}))), 'min '+Math.min.apply(null,per.map(function(s){return s.p})).toFixed(3), 'max '+pct(Math.max.apply(null,per.map(function(s){return s.r2})))],
+      ['Within each country over time', f3(w.r), w.p.toFixed(3), pct(w.r2)]];
+    document.getElementById('checks').innerHTML=rows.map(function(r){return '<tr><td>'+r.join('</td><td>')+'</td></tr>'}).join('');
+  }
+
+  var csel=document.getElementById('country');
+  csel.innerHTML=COUNTRIES.map(function(c){return '<option'+(c==='Japan'?' selected':'')+'>'+c+'</option>'}).join('');
+  function drawCountry(){
+    var c=csel.value, rows=D.filter(function(d){return d.c===c}).sort(function(a,b){return a.y-b.y});
+    document.getElementById('ctitle').textContent=c;
+    var svg=document.getElementById('cchart'); svg.innerHTML='';
+    var W=900,H=320,L=60,R=52,T=12,B=34;
+    var cos=rows.map(function(d){return d.co}), les=rows.map(function(d){return d.le});
+    var c0=Math.min.apply(null,cos), c1=Math.max.apply(null,cos), pc=(c1-c0)*.12||c1*.1||1; c0=Math.max(0,c0-pc); c1+=pc;
+    var l0=Math.min.apply(null,les)-.4, l1=Math.max.apply(null,les)+.4;
+    var y0=YEARS[0], y1=YEARS[YEARS.length-1];
+    function sx(v){return L+(v-y0)/(y1-y0)*(W-L-R)} function sc(v){return H-B-(v-c0)/(c1-c0)*(H-T-B)} function sl(v){return H-B-(v-l0)/(l1-l0)*(H-T-B)}
+    ticks(c0,c1,5).forEach(function(t){ el(svg,'line',{class:'ax',x1:L,x2:W-R,y1:sc(t),y2:sc(t)}); el(svg,'text',{x:L-8,y:sc(t)+4,'text-anchor':'end'},fmt(t)) });
+    ticks(l0,l1,5).forEach(function(t){ el(svg,'text',{x:W-R+8,y:sl(t)+4},fmt(t)) });
+    YEARS.forEach(function(yy){ el(svg,'text',{x:sx(yy),y:H-B+18,'text-anchor':'middle'},yy) });
+    el(svg,'path',{class:'coline',d:rows.map(function(d,i){return (i?'L':'M')+sx(d.y).toFixed(1)+' '+sc(d.co).toFixed(1)}).join('')});
+    el(svg,'path',{class:'lifeline',d:rows.map(function(d,i){return (i?'L':'M')+sx(d.y).toFixed(1)+' '+sl(d.le).toFixed(1)}).join('')});
+    rows.forEach(function(d){
+      el(el(svg,'circle',{class:'codot',cx:sx(d.y),cy:sc(d.co),r:3.6}),'title',{},d.y+' · CO '+Math.round(d.co).toLocaleString('en-US')+' kt');
+      el(el(svg,'circle',{class:'lifedot',cx:sx(d.y),cy:sl(d.le),r:3.6}),'title',{},d.y+' · life expectancy '+d.le+' yrs') });
+  }
+
+  [].forEach.call(document.querySelectorAll('.seg button'),function(b){ b.addEventListener('click',function(){
+    units=b.dataset.u; [].forEach.call(document.querySelectorAll('.seg button'),function(o){o.setAttribute('aria-pressed',o===b)}); update() }) });
+  yearSel.addEventListener('change',update); nous.addEventListener('change',update); csel.addEventListener('change',drawCountry);
+  update(); checks(); drawCountry();
+})();
+</script>
+</body>
+</html>

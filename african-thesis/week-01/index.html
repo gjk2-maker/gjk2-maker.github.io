@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,7 +21,7 @@
 /* Layout: one reading column for the argument, charts break out to a wider measure. Same palette and type as the home page */
 :root{
   --paper:#F3F2F7; --surface:#FCFBFE; --ink:#171A3A; --muted:#5D5F7C; --line:#DCDBE8;
-  --navy:#28327F; --navy-soft:#E3E4F4; --ember:#C2501F; --ember-soft:#F7E3D7; --wood:#C09E77;
+  --navy:#28327F; --navy-soft:#E3E4F4; --ember:#8C6A1C; --ember-soft:#F3EAD3; --wood:#C09E77;
   --display:"Cormorant Garamond", Garamond, "Times New Roman", serif;
   --body:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
@@ -29,10 +29,10 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --paper:#10112A; --surface:#181A39; --ink:#ECEBF5; --muted:#A2A3C2; --line:#2B2D54;
-  --navy:#9EA7F3; --navy-soft:#232768; --ember:#F08A5B; --ember-soft:#3B2321; --wood:#A88762; color-scheme:dark}}
+  --navy:#9EA7F3; --navy-soft:#232768; --ember:#D6B25E; --ember-soft:#3A3220; --wood:#A88762; color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#10112A; --surface:#181A39; --ink:#ECEBF5; --muted:#A2A3C2; --line:#2B2D54;
-  --navy:#9EA7F3; --navy-soft:#232768; --ember:#F08A5B; --ember-soft:#3B2321; --wood:#A88762; color-scheme:dark}
+  --navy:#9EA7F3; --navy-soft:#232768; --ember:#D6B25E; --ember-soft:#3A3220; --wood:#A88762; color-scheme:dark}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -155,7 +155,7 @@ footer p{max-width:80ch}
 <header class="nav">
   <div class="wrap">
     <a class="mark" href="/">GJK<span>.</span></a>
-    <a class="back" href="/#thesis">The African Thesis · all weeks</a>
+    <a class="back" href="/research/">The African Thesis · all weeks</a>
   </div>
 </header>
 
