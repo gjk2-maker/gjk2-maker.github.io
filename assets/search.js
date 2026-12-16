@@ -9,7 +9,7 @@
     predictive:{label:'Predictive analytics',words:['predictive','prediction','forecast','forecasting','regression','predict'],group:'Analytics'},
     nlp:{label:'NLP',words:['nlp','natural language','text','text mining','sentiment','tf-idf','tfidf','finbert','spacy','language model','transformer','transformers','tokenization'],group:'AI'},
     stats:{label:'Statistics',words:['statistics','statistical','correlation','hypothesis','p-value','significance','regression','ols','spearman','pearson','cross validation','cross-validation','econometrics'],group:'Analytics'},
-    viz:{label:'Data visualization',words:['visualization','visualisation','dashboard','dashboards','charts','tableau','power bi','powerbi','d3','plotting','storytelling'],group:'Analytics'},
+    viz:{label:'Data visualization',words:['visualization','visualisation','dashboard','dashboards','charts','tableau','power bi','powerbi','d3','plotting'],group:'Analytics'},
     eval:{label:'Model evaluation',words:['evaluation','auc','roc','f1','precision','recall','confusion matrix','imbalance','imbalanced','validation','metrics'],group:'Analytics'},
     recsys:{label:'Recommender systems',words:['recommender','recommendation','recommendations','personalization'],group:'AI'},
     agentic:{label:'Agentic AI',words:['agentic','agents','agent','llm','llms','mcp','claude','genai','generative ai','gen ai','automation','ai','artificial intelligence','prompt'],group:'AI'},
@@ -25,28 +25,29 @@
     fintech:{label:'Fintech and mobile money',words:['fintech','mobile money','blockchain','payments','crypto','financial inclusion','digital finance'],group:'Finance'},
     sports:{label:'Sports analytics',words:['sports','sport','basketball','march madness','ncaa','bal','sports finance'],group:'Analytics'},
     strategy:{label:'Strategy and consulting',words:['strategy','consulting','case competition','business strategy','recommendation memo'],group:'Finance'},
-    comms:{label:'Communication',words:['communication','presenting','presentation','public speaking','panel','speaker','writing','storytelling'],group:'Other'}
+    speaking:{label:'Public speaking',words:['public speaking','speaking','speaker','panel','panelist','presenting','presentation','presentations','communication','keynote','stage'],group:'Communication'},
+    story:{label:'Storytelling',words:['storytelling','story telling','data storytelling','narrative','stories','writing','communication','explaining insights'],group:'Communication'}
   };
   // Everything on the site a visitor might be looking for, tagged only with skills it actually shows
   var ITEMS=[
-    {t:'The African Thesis, Week 1',u:'/african-thesis/week-01/',k:'Live demo',d:'NLP on ten institutional outlooks: private capital reads Africa far more bullishly than the IMF.',s:['nlp','python','invest','em','viz','stats']},
-    {t:'Carbon monoxide and life expectancy',u:'/demos/co-life-expectancy/',k:'Live demo',d:'38 OECD countries, 404 country-years: a weak pattern that falls apart under five checks.',s:['stats','viz','python']},
+    {t:'The African Thesis, Week 1',u:'/african-thesis/week-01/',k:'Live demo',d:'NLP on ten institutional outlooks: private capital reads Africa far more bullishly than the IMF.',s:['nlp','python','invest','em','viz','stats','story']},
+    {t:'Carbon monoxide and life expectancy',u:'/demos/co-life-expectancy/',k:'Live demo',d:'38 OECD countries, 404 country-years: a weak pattern that falls apart under five checks.',s:['stats','viz','python','story']},
     {t:'Personal AI operations suite',u:'/notes/kascorp/',k:'Live demo',d:'Specialist agents with guardrails, privacy checks and a human approving every outgoing step.',s:['agentic','governance','python']},
     {t:'Airbnb complaint classifier',u:'/work/#case-airbnb',k:'Case study',d:'966,000 New York reviews, 12 text models, four complaint types and a recommender.',s:['nlp','ml','python','eval','recsys','viz']},
     {t:'Used-car pricing model',u:'/work/#case-cars',k:'Case study',d:'XGBoost explained 84% of price variation; local income and density barely registered.',s:['ml','predictive','stats','python','valuation','viz']},
     {t:'IMDB review classification',u:'/work/#case-imdb',k:'Case study',d:'Text representations against classifiers, a cost-benefit view of errors and 10-fold cross-validation.',s:['nlp','ml','eval','python']},
-    {t:'NYC capital-project indicators',u:'/work/#progress',k:'In progress',d:'Project typology and performance indicators from NYC Open Data, shown in Tableau and Power BI.',s:['viz','infra','predictive']},
+    {t:'NYC capital-project indicators',u:'/work/#progress',k:'In progress',d:'Project typology and performance indicators from NYC Open Data, shown in Tableau and Power BI and presented to stakeholders.',s:['viz','infra','predictive','story','speaking']},
     {t:'Sports finance feasibility',u:'/work/#progress',k:'In progress',d:'A 20-year model comparing private and public-private arena financing for a BAL franchise.',s:['finmodel','feasibility','valuation','sports','em','infra']},
     {t:'Top Gun Investors League, 1st',u:'/work/#recognition',k:'Recognition',d:'A stock portfolio through a volatile quarter: +7.80% against +1.34% for the S&P 100.',s:['invest']},
     {t:'March Data Crunch Madness, 3rd',u:'/work/#recognition',k:'Recognition',d:'A three-part tournament prediction system: 60+ features, 70.8% accuracy through Round 2.',s:['ml','predictive','sports','stats']},
-    {t:'Fordham Consulting Case Competition, 3rd',u:'/work/#recognition',k:'Recognition',d:"ESPN's streaming strategy: a DCF, 3 options on 8 criteria, 6 variables stress-tested.",s:['finmodel','valuation','strategy']},
+    {t:'Fordham Consulting Case Competition, 3rd',u:'/work/#recognition',k:'Recognition',d:"ESPN's streaming strategy: a DCF, 3 options on 8 criteria, 6 variables stress-tested.",s:['finmodel','valuation','strategy','speaking','story']},
     {t:'CapitalSavvy, Investment Associate (Lead)',u:'/about/',k:'Experience',d:'Appraising public infrastructure projects in Uganda, 2024 to 2025.',s:['feasibility','infra','em','finmodel']},
     {t:'Consumer-finance credit analytics',u:'/about/',k:'Experience',d:'Credit and risk analytics for a consumer-finance business.',s:['credit','fintech','em']},
     {t:"NYC Mayor's Office of Operations",u:'/',k:'Now',d:'Data analytics and project management intern since August 2026.',s:['viz','infra']},
     {t:'Venture Cooperative, Cohort 11',u:'/',k:'Now',d:'Venture capital fellowship focused on deal sourcing.',s:['vc']},
-    {t:'Kampala Blockchain Summit panel',u:'/about/',k:'On stage',d:'Making the case for microtransactions on mobile money.',s:['fintech','comms','em']},
+    {t:'Kampala Blockchain Summit panel',u:'/about/',k:'On stage',d:'Making the case for microtransactions on mobile money.',s:['fintech','speaking','em']},
     {t:'Fordham MSBA, CFA Level II candidate, FMVA',u:'/about/',k:'Credentials',d:'Business analytics master’s (Dec 2026), CFA Program Level II candidate, FMVA.',s:['finmodel','invest','python','sql','ml']},
-    {t:'Toolkit',u:'/about/#toolkit',k:'Skills',d:'Financial modeling, DCF, credit, Python, SQL, Power BI, Tableau, machine learning, agentic AI, NLP.',s:['finmodel','valuation','invest','vc','credit','python','sql','viz','predictive','ml','agentic','governance','nlp']}
+    {t:'Toolkit',u:'/about/#toolkit',k:'Skills',d:'Financial modeling, DCF, credit, Python, SQL, Power BI, Tableau, machine learning, agentic AI, NLP.',s:['finmodel','valuation','invest','vc','credit','python','sql','viz','predictive','ml','agentic','governance','nlp','speaking','story']}
   ];
   var SUGGEST=['python','ml','finmodel','nlp','viz','infra'];
 
@@ -101,7 +102,7 @@
     Object.keys(SKILLS).forEach(function(id){var g=SKILLS[id].group;(groups[g]=groups[g]||[]).push(id)});
     body.innerHTML='<p class="sx-hint">Type any skill, tool or topic, even half a word. Or start from one of these:</p>'+
       '<div class="sx-chips">'+SUGGEST.map(chip).join('')+'</div>'+
-      ['Finance','Analytics','AI'].map(function(g){return '<div class="sx-group"><span>'+g+'</span><div class="sx-chips">'+groups[g].map(chip).join('')+'</div></div>'}).join('');
+      ['Finance','Analytics','AI','Communication'].map(function(g){return '<div class="sx-group"><span>'+g+'</span><div class="sx-chips">'+groups[g].map(chip).join('')+'</div></div>'}).join('');
   }
   function run(q){
     if(!norm(q)){home();return}
